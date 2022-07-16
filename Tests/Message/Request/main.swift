@@ -2,34 +2,32 @@ import Test
 
 @testable import HTTP
 
-test.case("Request") {
+await Test("Request") {
     let request = Request(url: "/", method: .get)
     expect(request.method == .get)
     expect(request.url.path == "/")
 }
 
-test.case("DefaultRequest") {
+await Test("DefaultRequest") {
     let request = Request()
     expect(request.method == .get)
     expect(request.url.path == "/")
 }
 
-test.case("DefaultMethod") {
+await Test("DefaultMethod") {
     let request = Request(url: "/")
     expect(request.method == .get)
     expect(request.url.path == "/")
 }
 
-test.case("DefaultURL") {
+await Test("DefaultURL") {
     let request = Request(method: .get)
     expect(request.method == .get)
     expect(request.url.path == "/")
 }
 
-test.case("FromString") {
+await Test("FromString") {
     let request = Request(url: "/test?query=true")
     expect(request.url.path == "/test")
     expect(request.url.query == ["query" : "true"])
 }
-
-test.run()

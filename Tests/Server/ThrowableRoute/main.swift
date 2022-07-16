@@ -3,7 +3,7 @@ import Test
 
 @testable import HTTP
 
-test.case("InternalServerError") {
+await Test("InternalServerError") {
     Log.isEnabled = false
 
     let router = Router(middleware: [ErrorHandlerMiddleware.self])
@@ -19,7 +19,7 @@ test.case("InternalServerError") {
     expect(response?.status == .internalServerError)
 }
 
-test.case("NotFound") {
+await Test("NotFound") {
     Log.isEnabled = false
 
     let router = Router(middleware: [ErrorHandlerMiddleware.self])
@@ -32,5 +32,3 @@ test.case("NotFound") {
     let response = await router.handleRequest(request)
     expect(response?.status == .notFound)
 }
-
-test.run()

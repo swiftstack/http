@@ -2,7 +2,7 @@ import Test
 
 @testable import HTTP
 
-test.case("MethodsVoid") {
+await Test("MethodsVoid") {
     let router = Router()
 
     let methodsCollection: [Router.MethodSet] = [
@@ -31,7 +31,7 @@ test.case("MethodsVoid") {
     }
 }
 
-test.case("AllVoid") {
+await Test("AllVoid") {
     let router = Router()
 
     router.route(path: "/", methods: [.all]) {
@@ -55,7 +55,7 @@ test.case("AllVoid") {
     }
 }
 
-test.case("GetRequest") {
+await Test("GetRequest") {
     let router = Router()
 
     router.route(path: "/", methods: [.get]) { (request: Request) in
@@ -69,7 +69,7 @@ test.case("GetRequest") {
     expect(response?.status == .ok)
 }
 
-test.case("PostRequest") {
+await Test("PostRequest") {
     let router = Router()
 
     router.route(path: "/", methods: [.post]) { (request: Request) in
@@ -83,7 +83,7 @@ test.case("PostRequest") {
     expect(response?.status == .ok)
 }
 
-test.case("GetURLMatch") {
+await Test("GetURLMatch") {
     let router = Router()
 
     struct Page: Decodable {
@@ -102,7 +102,7 @@ test.case("GetURLMatch") {
     expect(response?.status == .ok)
 }
 
-test.case("PostURLMatch") {
+await Test("PostURLMatch") {
     let router = Router()
 
     struct Page: Decodable {
@@ -121,7 +121,7 @@ test.case("PostURLMatch") {
     expect(response?.status == .ok)
 }
 
-test.case("GetModel") {
+await Test("GetModel") {
     let router = Router()
 
     struct Page: Decodable {
@@ -141,7 +141,7 @@ test.case("GetModel") {
     expect(response?.status == .ok)
 }
 
-test.case("PostModel") {
+await Test("PostModel") {
     let router = Router()
 
     struct Page: Codable {
@@ -173,7 +173,7 @@ test.case("PostModel") {
     expect(formURLEncodedResponse?.status == .ok)
 }
 
-test.case("GetURLMatchModel") {
+await Test("GetURLMatchModel") {
     let router = Router()
 
     struct Page: Decodable {
@@ -199,7 +199,7 @@ test.case("GetURLMatchModel") {
     expect(response?.status == .ok)
 }
 
-test.case("PostURLMatchModel") {
+await Test("PostURLMatchModel") {
     let router = Router()
 
     struct Page: Decodable {
@@ -237,7 +237,7 @@ test.case("PostURLMatchModel") {
     expect(formResponse?.status == .ok)
 }
 
-test.case("GetRequestURLMatch") {
+await Test("GetRequestURLMatch") {
     let router = Router()
 
     struct Page: Decodable {
@@ -259,7 +259,7 @@ test.case("GetRequestURLMatch") {
     expect(response?.status == .ok)
 }
 
-test.case("PostRequestURLMatch") {
+await Test("PostRequestURLMatch") {
     let router = Router()
 
     struct Page: Decodable {
@@ -281,7 +281,7 @@ test.case("PostRequestURLMatch") {
     expect(response?.status == .ok)
 }
 
-test.case("GetRequestModel") {
+await Test("GetRequestModel") {
     let router = Router()
 
     struct Page: Decodable {
@@ -304,7 +304,7 @@ test.case("GetRequestModel") {
     expect(response?.status == .ok)
 }
 
-test.case("PostRequestModel") {
+await Test("PostRequestModel") {
     let router = Router()
 
     struct Page: Codable {
@@ -338,7 +338,7 @@ test.case("PostRequestModel") {
     expect(formResponse?.status == .ok)
 }
 
-test.case("GetRequestURLMatchModel") {
+await Test("GetRequestURLMatchModel") {
     let router = Router()
 
     struct Page: Decodable {
@@ -368,7 +368,7 @@ test.case("GetRequestURLMatchModel") {
     expect(response?.status == .ok)
 }
 
-test.case("PostRequestURLMatchModel") {
+await Test("PostRequestURLMatchModel") {
     let router = Router()
 
     struct Page: Decodable {
@@ -409,7 +409,7 @@ test.case("PostRequestURLMatchModel") {
     expect(formResponse?.status == .ok)
 }
 
-test.case("UnicodeRoute") {
+await Test("UnicodeRoute") {
     let router = Router()
 
     router.route(path: "/новости", methods: [.get]) { (request: Request) in
@@ -422,5 +422,3 @@ test.case("UnicodeRoute") {
     let response = await router.handleRequest(request)
     expect(response?.status == .ok)
 }
-
-test.run()

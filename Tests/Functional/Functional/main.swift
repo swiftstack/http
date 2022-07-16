@@ -7,7 +7,7 @@ func setup(
     serverCode: @escaping (Server) async throws -> Void,
     clientCode: @escaping (Client) async throws -> Void
 ) async {
-    asyncTask {
+    Scope {
         let server = try Server(host: "127.0.0.1", port: port)
 
         try await serverCode(server)
@@ -17,7 +17,7 @@ func setup(
         await loop.terminate()
     }
 
-    asyncTask {
+    Scope {
         let client = Client(host: "127.0.0.1", port: port)
         try await client.connect()
 
@@ -29,7 +29,7 @@ func setup(
     await loop.run()
 }
 
-test.case("Request") {
+await Test("Request") {
     await setup(
         port: 6000,
         serverCode: { server in
@@ -46,7 +46,7 @@ test.case("Request") {
     )
 }
 
-test.case("Get") {
+await Test("Get") {
     await setup(
         port: 6001,
         serverCode: { server in
@@ -62,7 +62,7 @@ test.case("Get") {
     )
 }
 
-test.case("Head") {
+await Test("Head") {
     await setup(
         port: 6002,
         serverCode: { server in
@@ -78,7 +78,7 @@ test.case("Head") {
     )
 }
 
-test.case("Post") {
+await Test("Post") {
     await setup(
         port: 6003,
         serverCode: { server in
@@ -94,7 +94,7 @@ test.case("Post") {
     )
 }
 
-test.case("Put") {
+await Test("Put") {
     await setup(
         port: 6004,
         serverCode: { server in
@@ -110,7 +110,7 @@ test.case("Put") {
     )
 }
 
-test.case("Delete") {
+await Test("Delete") {
     await setup(
         port: 6005,
         serverCode: { server in
@@ -126,7 +126,7 @@ test.case("Delete") {
     )
 }
 
-test.case("Options") {
+await Test("Options") {
     await setup(
         port: 6006,
         serverCode: { server in
@@ -142,7 +142,7 @@ test.case("Options") {
     )
 }
 
-test.case("All") {
+await Test("All") {
     await setup(
         port: 6007,
         serverCode: { server in
@@ -172,7 +172,7 @@ test.case("All") {
     )
 }
 
-test.case("Json") {
+await Test("Json") {
     await setup(
         port: 6008,
         serverCode: { server in
@@ -194,7 +194,7 @@ test.case("Json") {
     )
 }
 
-test.case("FormEncoded") {
+await Test("FormEncoded") {
     await setup(
         port: 6009,
         serverCode: { server in
@@ -223,7 +223,7 @@ test.case("FormEncoded") {
     )
 }
 
-test.case("String") {
+await Test("String") {
     await setup(
         port: 6010,
         serverCode: { server in
@@ -245,5 +245,3 @@ test.case("String") {
         }
     )
 }
-
-test.run()

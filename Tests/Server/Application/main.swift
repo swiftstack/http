@@ -2,7 +2,7 @@ import Test
 
 @testable import HTTP
 
-test.case("Application") {
+await Test("Application") {
     let application = Application()
 
     application.route(get: "/test") {
@@ -14,7 +14,7 @@ test.case("Application") {
     expect(try await response.readBody() == ASCII("test ok"))
 }
 
-test.case("ApplicationBasePath") {
+await Test("ApplicationBasePath") {
     let application = Application(basePath: "/v1")
 
     application.route(get: "/test") {
@@ -25,7 +25,7 @@ test.case("ApplicationBasePath") {
     expect(try await response.readBody() == ASCII("test ok"))
 }
 
-test.case("ApplicationMiddleware") {
+await Test("ApplicationMiddleware") {
     struct FirstMiddleware: Middleware {
         public static func chain(
             with handler: @escaping RequestHandler
@@ -77,5 +77,3 @@ test.case("ApplicationMiddleware") {
     expect(secondResponse.headers["FirstMiddleware"] == "true")
     expect(secondResponse.headers["SecondMiddleware"] == "true")
 }
-
-test.run()

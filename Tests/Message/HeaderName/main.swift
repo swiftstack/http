@@ -2,15 +2,13 @@ import Test
 
 @testable import HTTP
 
-test.case("HeaderName") {
+await Test("HeaderName") {
     let name = HeaderName("Content-Length")
     expect(name == HeaderName("Content-Length"))
     expect(name == HeaderName("content-length"))
 }
 
-test.case("HeaderNameDescription") {
+await Test("HeaderNameDescription") {
     let name = HeaderName("Content-Length")
     expect(name.description == "Content-Length")
 }
-
-test.run()
