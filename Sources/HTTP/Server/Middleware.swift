@@ -1,4 +1,4 @@
-import Log
+import Logging
 
 public protocol Middleware {
     static func chain(with handler: @escaping RequestHandler) -> RequestHandler
@@ -9,9 +9,9 @@ public struct LogMiddleware: Middleware {
         with handler: @escaping RequestHandler
     ) -> RequestHandler {
         return { request in
-            await Log.debug(">> \(request.url.path)")
+            logger.debug(">> \(request.url.path)")
             let response = try await handler(request)
-            await Log.debug("<< \(response.status)")
+            logger.debug("<< \(response.status)")
             return response
         }
     }
@@ -29,7 +29,7 @@ public struct ErrorHandlerMiddleware: Middleware {
                 case let error as Server.Error:
                     switch error {
                     case .notFound:
-                        await Log.warning("not found: \(request.url.path)")
+                        logger.warning("not found: \(request.url.path)")
                         return Response(status: .notFound)
                     case .conflict:
                         return Response(status: .conflict)

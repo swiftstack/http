@@ -1,4 +1,4 @@
-import Log
+import Logging
 import Stream
 import Network
 import Platform
@@ -26,7 +26,7 @@ public class Server {
 
     public func start() async throws {
         await self.tcpServer.onClient(onClient)
-        await Log.info("server at \(address) started")
+        logger.info("server at \(address) started")
         try await tcpServer.start()
     }
 
@@ -39,7 +39,7 @@ public class Server {
             /* connection closed */
         } catch {
             /* log other errors */
-            await Log.error(String(describing: error))
+            logger.error("\(error)")
         }
     }
 

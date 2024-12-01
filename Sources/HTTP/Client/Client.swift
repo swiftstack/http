@@ -1,4 +1,4 @@
-import Log
+import Logging
 import URL
 import Network
 import Stream

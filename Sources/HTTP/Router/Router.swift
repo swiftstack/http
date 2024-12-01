@@ -69,7 +69,7 @@ public class Router: RouterProtocol {
     }
 }
 
-import Log
+import Logging
 
 extension Router {
     public func process(_ request: Request) async throws -> Response {
@@ -90,7 +90,7 @@ extension Router {
     }
 
     func handle(_ error: Swift.Error, for request: Request) async -> Response? {
-        await Log.error(String(describing: error))
+        logger.error("\(error)")
         return Response(status: .internalServerError)
     }
 }
