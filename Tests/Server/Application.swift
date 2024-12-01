@@ -1,8 +1,9 @@
-import Test
+import Testing
 
 @testable import HTTP
 
-test("Application") {
+@Test("Application")
+private func application() async throws {
     let application = Application()
 
     application.route(get: "/test") {
@@ -11,10 +12,11 @@ test("Application") {
 
     let request = Request(url: "/test", method: .get)
     let response = try await application.process(request)
-    expect(try await response.readBody() == ASCII("test ok"))
+    #expect(try await response.readBody() == ASCII("test ok"))
 }
 
-test("ApplicationBasePath") {
+@Test("ApplicationBasePath")
+private func applicationBasePath() async throws {
     let application = Application(basePath: "/v1")
 
     application.route(get: "/test") {
@@ -22,10 +24,11 @@ test("ApplicationBasePath") {
     }
     let request = Request(url: "/v1/test", method: .get)
     let response = try await application.process(request)
-    expect(try await response.readBody() == ASCII("test ok"))
+    #expect(try await response.readBody() == ASCII("test ok"))
 }
 
-test("ApplicationMiddleware") {
+@Test("ApplicationMiddleware")
+private func applicationMiddleware() async throws {
     struct FirstMiddleware: Middleware {
         public static func chain(
             with handler: @escaping RequestHandler
@@ -66,16 +69,14 @@ test("ApplicationMiddleware") {
     }
     let firstRequest = Request(url: "/first", method: .get)
     let firstResponse = try await application.process(firstRequest)
-    expect(try await firstResponse.readBody() == ASCII("first ok"))
-    expect(firstResponse.headers["Middleware"] == "first")
-    expect(firstResponse.headers["FirstMiddleware"] == "true")
+    #expect(try await firstResponse.readBody() == ASCII("first ok"))
+    #expect(firstResponse.headers["Middleware"] == "first")
+    #expect(firstResponse.headers["FirstMiddleware"] == "true")
 
     let secondRequest = Request(url: "/first-second", method: .get)
     let secondResponse = try await application.process(secondRequest)
-    expect(try await secondResponse.readBody() == ASCII("first-second ok"))
-    expect(secondResponse.headers["Middleware"] == "first")
-    expect(secondResponse.headers["FirstMiddleware"] == "true")
-    expect(secondResponse.headers["SecondMiddleware"] == "true")
+    #expect(try await secondResponse.readBody() == ASCII("first-second ok"))
+    #expect(secondResponse.headers["Middleware"] == "first")
+    #expect(secondResponse.headers["FirstMiddleware"] == "true")
+    #expect(secondResponse.headers["SecondMiddleware"] == "true")
 }
-
-await run()

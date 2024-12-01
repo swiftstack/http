@@ -1,13 +1,11 @@
-import Test
+import Testing
 import Stream
 
 @testable import HTTP
 
-test("Server") {
-    guard let server = try? Server(host: "127.0.0.1", port: 4001) else {
-        fail()
-        return
-    }
+@Test("Server")
+private func server() async throws {
+    let server = try #require(try Server(host: "127.0.0.1", port: 4001))
 
     server.route(get: "/test") {
         return Response(status: .ok)
@@ -23,14 +21,12 @@ test("Server") {
 
     let expected = "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"
     let response = outputStream.stringValue
-    expect(response == expected)
+    #expect(response == expected)
 }
 
-test("Expect") {
-    guard let server = try? Server(host: "127.0.0.1", port: 4002) else {
-        fail()
-        return
-    }
+@Test("Expect")
+private func expect() async throws {
+    let server = try #require(try Server(host: "127.0.0.1", port: 4002))
 
     struct User: Decodable {
         let name: String
@@ -65,24 +61,24 @@ test("Expect") {
         "\r\n"
     let expected = expectedContinue + expectedResponse
     let response = outputStream.stringValue
-    expect(response == expected)
+    #expect(response == expected)
 }
 
-test("BufferSize") {
+@Test("BufferSize")
+private func bufferSize() async throws {
     let server = try Server(
         host: "0.0.0.0",
         port: 4003)
 
     server.bufferSize = 16384
-    expect(server.bufferSize == 16384)
+    #expect(server.bufferSize == 16384)
 }
 
-test("Description") {
+@Test("Description")
+private func description() async throws {
     let server = try Server(
         host: "127.0.0.1",
         port: 4004)
 
-    expect(server.address == "http://127.0.0.1:4004")
+    #expect(server.address == "http://127.0.0.1:4004")
 }
-
-await run()

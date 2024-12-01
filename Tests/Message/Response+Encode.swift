@@ -1,4 +1,4 @@
-import Test
+import Testing
 import Stream
 
 @testable import HTTP
@@ -12,67 +12,74 @@ extension Response {
     }
 }
 
-test("Ok") {
+@Test("Ok")
+private func ok() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n"
     let response = Response(status: .ok)
-    expect(response.status == .ok)
-    expect(try await response.encode() == expected)
+    #expect(response.status == .ok)
+    #expect(try await response.encode() == expected)
 }
 
-test("NotFound") {
+@Test("NotFound")
+private func notFound() async throws {
     let expected =
         "HTTP/1.1 404 Not Found\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n"
     let response = Response(status: .notFound)
-    expect(response.status == .notFound)
-    expect(try await response.encode() == expected)
+    #expect(response.status == .notFound)
+    #expect(try await response.encode() == expected)
 }
 
-test("Moved") {
+@Test("Moved")
+private func moved() async throws {
     let expected =
         "HTTP/1.1 301 Moved Permanently\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n"
     let response = Response(status: .moved)
-    expect(response.status == .moved)
-    expect(try await response.encode() == expected)
+    #expect(response.status == .moved)
+    #expect(try await response.encode() == expected)
 }
 
-test("Bad") {
+@Test("Bad")
+private func bad() async throws {
     let expected =
         "HTTP/1.1 400 Bad Request\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n"
     let response = Response(status: .badRequest)
-    expect(response.status == .badRequest)
-    expect(try await response.encode() == expected)
+    #expect(response.status == .badRequest)
+    #expect(try await response.encode() == expected)
 }
 
-test("Unauthorized") {
+@Test("Unauthorized")
+private func unauthorized() async throws {
     let expected =
         "HTTP/1.1 401 Unauthorized\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n"
     let response = Response(status: .unauthorized)
-    expect(response.status == .unauthorized)
-    expect(try await response.encode() == expected)
+    #expect(response.status == .unauthorized)
+    #expect(try await response.encode() == expected)
 }
 
-test("InternalServerError") {
+@Test("InternalServerError")
+private func internalServerError() async throws {
     let expected =
         "HTTP/1.1 500 Internal Server Error\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n"
     let response = Response(status: .internalServerError)
-    expect(response.status == .internalServerError)
-    expect(try await response.encode() == expected)
+    #expect(response.status == .internalServerError)
+    #expect(try await response.encode() == expected)
 }
 
-test("ContentType") {
+@Test("ContentType")
+private func contentType() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: text/plain\r\n" +
@@ -80,21 +87,23 @@ test("ContentType") {
         "\r\n"
     let response = Response()
     response.contentType = ContentType(mediaType: .text(.plain))
-    expect(response.contentLength == 0)
-    expect(try await response.encode() == expected)
+    #expect(response.contentLength == 0)
+    #expect(try await response.encode() == expected)
 }
 
-test("ResponseHasContentLenght") {
+@Test("ResponseHasContentLenght")
+private func responseHasContentLenght() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n"
     let response = Response(status: .ok)
-    expect(response.status == .ok)
-    expect(try await response.encode() == expected)
+    #expect(response.status == .ok)
+    #expect(try await response.encode() == expected)
 }
 
-test("Connection") {
+@Test("Connection")
+private func connection() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -102,10 +111,11 @@ test("Connection") {
         "\r\n"
     let response = Response(status: .ok)
     response.connection = .close
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("ContentEncoding") {
+@Test("ContentEncoding")
+private func contentEncoding() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -113,10 +123,11 @@ test("ContentEncoding") {
         "\r\n"
     let response = Response(status: .ok)
     response.contentEncoding = [.gzip, .deflate]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("TransferEncoding") {
+@Test("TransferEncoding")
+private func transferEncoding() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -124,10 +135,11 @@ test("TransferEncoding") {
         "\r\n"
     let response = Response(status: .ok)
     response.transferEncoding = [.chunked]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("CustomHeader") {
+@Test("CustomHeader")
+private func customHeader() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -135,10 +147,11 @@ test("CustomHeader") {
         "\r\n"
     let response = Response(status: .ok)
     response.headers["User"] = "guest"
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("SetCookie") {
+@Test("SetCookie")
+private func setCookie() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -148,10 +161,11 @@ test("SetCookie") {
     response.cookies = [
         SetCookie(name: "username", value: "tony")
     ]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("SetCookieExpires") {
+@Test("SetCookieExpires")
+private func setCookieExpires() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -165,10 +179,11 @@ test("SetCookieExpires") {
             value: "tony",
             expires: Date(timeIntervalSinceReferenceDate: 467105280))
     ]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("SetCookieMaxAge") {
+@Test("SetCookieMaxAge")
+private func setCookieMaxAge() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -178,10 +193,11 @@ test("SetCookieMaxAge") {
     response.cookies = [
         SetCookie(name: "username", value: "tony", maxAge: 42)
     ]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("SetCookieHttpOnly") {
+@Test("SetCookieHttpOnly")
+private func setCookieHttpOnly() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -191,10 +207,11 @@ test("SetCookieHttpOnly") {
     response.cookies = [
         SetCookie(name: "username", value: "tony", httpOnly: true)
     ]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("SetCookieSecure") {
+@Test("SetCookieSecure")
+private func setCookieSecure() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -204,10 +221,11 @@ test("SetCookieSecure") {
     response.cookies = [
         SetCookie(name: "username", value: "tony", secure: true)
     ]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("SetCookieDomain") {
+@Test("SetCookieDomain")
+private func setCookieDomain() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -217,10 +235,11 @@ test("SetCookieDomain") {
     response.cookies = [
         SetCookie(name: "username", value: "tony", domain: "somedomain.com")
     ]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("SetCookiePath") {
+@Test("SetCookiePath")
+private func setCookiePath() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -230,10 +249,11 @@ test("SetCookiePath") {
     response.cookies = [
         SetCookie(name: "username", value: "tony", path: "/")
     ]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("SetCookieManyValues") {
+@Test("SetCookieManyValues")
+private func setCookieManyValues() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -245,10 +265,11 @@ test("SetCookieManyValues") {
         SetCookie(name: "user", value: "tony", secure: true, httpOnly: true),
         SetCookie(name: "token", value: "1234", maxAge: 42, secure: true)
     ]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("SetCookieEqualSingInTheValue") {
+@Test("SetCookieEqualSingInTheValue")
+private func setCookieEqualSingInTheValue() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -258,10 +279,11 @@ test("SetCookieEqualSingInTheValue") {
     response.cookies = [
         .init(name: "key", value: "value=")
     ]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
-test("SetCookieSameSite") {
+@Test("SetCookieSameSite")
+private func setCookieSameSite() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
@@ -271,12 +293,13 @@ test("SetCookieSameSite") {
     response.cookies = [
         .init(name: "n", value: "v", sameSite: "Lax")
     ]
-    expect(try await response.encode() == expected)
+    #expect(try await response.encode() == expected)
 }
 
 // MARK: Body
 
-test("BodyStringResponse") {
+@Test("BodyStringResponse")
+private func bodyStringResponse() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: text/plain\r\n" +
@@ -284,16 +307,17 @@ test("BodyStringResponse") {
         "\r\n" +
         "Hello"
     let response = Response(string: "Hello")
-    expect(
+    #expect(
         response.contentType
         ==
         ContentType(mediaType: .text(.plain))
     )
-    expect(response.contentLength == ASCII("Hello").count)
-    expect(try await response.encode() == expected)
+    #expect(response.contentLength == ASCII("Hello").count)
+    #expect(try await response.encode() == expected)
 }
 
-test("BodyHtmlResponse") {
+@Test("BodyHtmlResponse")
+private func bodyHtmlResponse() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: text/html\r\n" +
@@ -301,12 +325,13 @@ test("BodyHtmlResponse") {
         "\r\n" +
         "<html></html>"
     let response = Response(html: "<html></html>")
-    expect(response.contentType == .html)
-    expect(response.contentLength == 13)
-    expect(try await response.encode() == expected)
+    #expect(response.contentType == .html)
+    #expect(response.contentLength == 13)
+    #expect(try await response.encode() == expected)
 }
 
-test("BodyBytesResponse") {
+@Test("BodyBytesResponse")
+private func bodyBytesResponse() async throws {
     let expected = ASCII(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: application/stream\r\n" +
@@ -314,12 +339,13 @@ test("BodyBytesResponse") {
         "\r\n") + [1, 2, 3]
     let data: [UInt8] = [1, 2, 3]
     let response = Response(bytes: data)
-    expect(response.contentType == .stream)
-    expect(response.contentLength == 3)
-    expect(ASCII(try await response.encode()) == expected)
+    #expect(response.contentType == .stream)
+    #expect(response.contentLength == 3)
+    #expect(ASCII(try await response.encode()) == expected)
 }
 
-test("BodyJsonResponse") {
+@Test("BodyJsonResponse")
+private func bodyJsonResponse() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: application/json\r\n" +
@@ -330,12 +356,13 @@ test("BodyJsonResponse") {
     let response = try Response.init(
         body: ["message": "Hello, World!"])
 
-    expect(response.contentType == .json)
-    expect(response.contentLength == 27)
-    expect(try await response.encode() == expected)
+    #expect(response.contentType == .json)
+    #expect(response.contentLength == 27)
+    #expect(try await response.encode() == expected)
 }
 
-test("BodyUrlFormEncodedResponse") {
+@Test("BodyUrlFormEncodedResponse")
+private func bodyUrlFormEncodedResponse() async throws {
     let expected =
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: application/x-www-form-urlencoded\r\n" +
@@ -347,9 +374,7 @@ test("BodyUrlFormEncodedResponse") {
         body: ["message": "Hello, World!"],
         contentType: .formURLEncoded)
 
-    expect(response.contentType == .formURLEncoded)
-    expect(response.contentLength == 23)
-    expect(try await response.encode() == expected)
+    #expect(response.contentType == .formURLEncoded)
+    #expect(response.contentLength == 23)
+    #expect(try await response.encode() == expected)
 }
-
-await run()

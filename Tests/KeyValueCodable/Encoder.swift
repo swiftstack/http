@@ -1,22 +1,22 @@
-import Test
+import Testing
 
 @testable import HTTP
 
-test("KeyedEncoder") {
+@Test("KeyedEncoder")
+private func keyedEncoder() async throws {
     struct Model: Encodable {
         let first: String
         let second: String
     }
     let encoder = KeyValueEncoder()
     let values = try encoder.encode(Model(first: "one", second: "two"))
-    expect(values["first"] == "one")
-    expect(values["second"] == "two")
+    #expect(values["first"] == "one")
+    #expect(values["second"] == "two")
 }
 
-test("SingleValueEncoder") {
+@Test("SingleValueEncoder")
+private func singleValueEncoder() async throws {
     let encoder = KeyValueEncoder()
     let values = try encoder.encode(42)
-    expect(values["integer"] == "42")
+    #expect(values["integer"] == "42")
 }
-
-await run()

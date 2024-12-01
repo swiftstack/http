@@ -1,10 +1,12 @@
-import Log
-import Test
+// import Logger
+import Testing
 
 @testable import HTTP
 
-test("InternalServerError") {
-    Log.isEnabled = false
+@Test("InternalServerError")
+private func internalServerError() async throws {
+    // TODO: Check if needed for logger
+    // Log.isEnabled = false
 
     let router = Router(middleware: [ErrorHandlerMiddleware.self])
 
@@ -16,11 +18,13 @@ test("InternalServerError") {
 
     let request = Request(url: "/", method: .get)
     let response = await router.handle(request)
-    expect(response?.status == .internalServerError)
+    #expect(response?.status == .internalServerError)
 }
 
-test("NotFound") {
-    Log.isEnabled = false
+@Test("NotFound")
+private func notFound() async throws {
+    // TODO: Check if needed for logger
+    // Log.isEnabled = false
 
     let router = Router(middleware: [ErrorHandlerMiddleware.self])
 
@@ -30,7 +34,5 @@ test("NotFound") {
 
     let request = Request(url: "/", method: .get)
     let response = await router.handle(request)
-    expect(response?.status == .notFound)
+    #expect(response?.status == .notFound)
 }
-
-await run()

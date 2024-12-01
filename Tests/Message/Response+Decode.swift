@@ -1,136 +1,150 @@
-import Test
+import Testing
 import Stream
 
 @testable import HTTP
 import struct Foundation.Date
 
-test("Ok") {
+@Test("Ok")
+private func ok() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.status == .ok)
+    #expect(response.status == .ok)
 }
 
-test("NotFound") {
+@Test("NotFound")
+private func notFound() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 404 Not Found\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.status == .notFound)
+    #expect(response.status == .notFound)
 }
 
-test("Moved") {
+@Test("Moved")
+private func moved() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 301 Moved Permanently\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.status == .moved)
+    #expect(response.status == .moved)
 }
 
-test("Bad") {
+@Test("Bad")
+private func bad() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 400 Bad Request\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.status == .badRequest)
+    #expect(response.status == .badRequest)
 }
 
-test("Unauthorized") {
+@Test("Unauthorized")
+private func unauthorized() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 401 Unauthorized\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.status == .unauthorized)
+    #expect(response.status == .unauthorized)
 }
 
-test("InternalServerError") {
+@Test("InternalServerError")
+private func internalServerError() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 500 Internal Server Error\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.status == .internalServerError)
+    #expect(response.status == .internalServerError)
 }
 
-test("ContentLength") {
+@Test("ContentLength")
+private func contentLength() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.contentLength == 0)
+    #expect(response.contentLength == 0)
 }
 
-test("ContentType") {
+@Test("ContentType")
+private func contentType() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: text/plain\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.contentType == .text)
+    #expect(response.contentType == .text)
 }
 
-test("Connection") {
+@Test("Connection")
+private func connection() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Connection: close\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.connection == .close)
+    #expect(response.connection == .close)
 }
 
-test("ContentEncoding") {
+@Test("ContentEncoding")
+private func contentEncoding() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Content-Encoding: gzip, deflate\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.contentEncoding == [.gzip, .deflate])
+    #expect(response.contentEncoding == [.gzip, .deflate])
 }
 
-test("TransferEncoding") {
+@Test("TransferEncoding")
+private func transferEncoding() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Transfer-Encoding: gzip, chunked\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.transferEncoding == [.gzip, .chunked])
+    #expect(response.transferEncoding == [.gzip, .chunked])
 }
 
-test("CustomHeader") {
+@Test("CustomHeader")
+private func customHeader() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "User: guest\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.headers["User"] == "guest")
+    #expect(response.headers["User"] == "guest")
 }
 
-test("SetCookie") {
+@Test("SetCookie")
+private func setCookie() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.cookies == [
+    #expect(response.cookies == [
         SetCookie(name: "username", value: "tony")
     ])
 }
 
-test("SetCookieExpires") {
+@Test("SetCookieExpires")
+private func setCookieExpires() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; Expires=Wed, 21 Oct 2015 07:28:00 GMT\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.cookies == [
+    #expect(response.cookies == [
         SetCookie(
             name: "username",
             value: "tony",
@@ -138,50 +152,54 @@ test("SetCookieExpires") {
         ])
 }
 
-test("SetCookieMaxAge") {
+@Test("SetCookieMaxAge")
+private func setCookieMaxAge() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; Max-Age=42\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.cookies == [
+    #expect(response.cookies == [
         SetCookie(name: "username", value: "tony", maxAge: 42)
     ])
 }
 
-test("SetCookieHttpOnly") {
+@Test("SetCookieHttpOnly")
+private func setCookieHttpOnly() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; HttpOnly\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.cookies == [
+    #expect(response.cookies == [
         SetCookie(name: "username", value: "tony", httpOnly: true)
     ])
 }
 
-test("SetCookieSecure") {
+@Test("SetCookieSecure")
+private func setCookieSecure() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; Secure\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.cookies == [
+    #expect(response.cookies == [
         SetCookie(name: "username", value: "tony", secure: true)
     ])
 }
 
-test("SetCookieDomain") {
+@Test("SetCookieDomain")
+private func setCookieDomain() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; Domain=somedomain.com\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.cookies == [
+    #expect(response.cookies == [
         SetCookie(
             name: "username",
             value: "tony",
@@ -189,19 +207,21 @@ test("SetCookieDomain") {
     ])
 }
 
-test("SetCookiePath") {
+@Test("SetCookiePath")
+private func setCookiePath() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; Path=/\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.cookies == [
+    #expect(response.cookies == [
         SetCookie(name: "username", value: "tony", path: "/")
     ])
 }
 
-test("SetCookieManyValues") {
+@Test("SetCookieManyValues")
+private func setCookieManyValues() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Set-Cookie: num=0; Path=/; Max-Age=42; Secure; HttpOnly\r\n" +
@@ -211,7 +231,7 @@ test("SetCookieManyValues") {
         "\r\n")
     let response = try await Response.decode(from: stream)
 
-    expect(
+    #expect(
         response.cookies[0]
         ==
         SetCookie(
@@ -222,7 +242,7 @@ test("SetCookieManyValues") {
             secure: true,
             httpOnly: true))
 
-    expect(
+    #expect(
         response.cookies[1]
         ==
         SetCookie(
@@ -231,7 +251,7 @@ test("SetCookieManyValues") {
             secure: true,
             httpOnly: true))
 
-    expect(
+    #expect(
         response.cookies[2]
         ==
         SetCookie(
@@ -239,7 +259,7 @@ test("SetCookieManyValues") {
             value: "",
             expires: Date(timeIntervalSince1970: 1536237674.0)))
 
-    expect(
+    #expect(
         response.cookies[3]
         ==
         SetCookie(
@@ -248,27 +268,30 @@ test("SetCookieManyValues") {
             expires: Date(timeIntervalSince1970: 1536237674.0)))
 }
 
-test("SetCookieEqualSingInTheValue") {
+@Test("SetCookieEqualSingInTheValue")
+private func setCookieEqualSingInTheValue() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Set-Cookie: key=value=\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.cookies == [.init(name: "key", value: "value=")])
+    #expect(response.cookies == [.init(name: "key", value: "value=")])
 }
 
-test("SetCookieSameSite") {
+@Test("SetCookieSameSite")
+private func setCookieSameSite() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Set-Cookie: n=v; SameSite=Lax\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.cookies == [.init(name: "n", value: "v", sameSite: "Lax")])
+    #expect(response.cookies == [.init(name: "n", value: "v", sameSite: "Lax")])
 }
 
 // MARK: Body
 
-test("BodyStringResponse") {
+@Test("BodyStringResponse")
+private func bodyStringResponse() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: text/plain\r\n" +
@@ -276,15 +299,16 @@ test("BodyStringResponse") {
         "\r\n" +
         "Hello")
     let response = try await Response.decode(from: stream)
-    expect(
+    #expect(
         response.contentType
         ==
         ContentType(mediaType: .text(.plain)))
-    expect(response.contentLength == 5)
-    expect(try await response.readBody() == ASCII("Hello"))
+    #expect(response.contentLength == 5)
+    #expect(try await response.readBody() == ASCII("Hello"))
 }
 
-test("BodyHtmlResponse") {
+@Test("BodyHtmlResponse")
+private func bodyHtmlResponse() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: text/html\r\n" +
@@ -292,16 +316,17 @@ test("BodyHtmlResponse") {
         "\r\n" +
         "<html></html>")
     let response = try await Response.decode(from: stream)
-    expect(
+    #expect(
         response.contentType
         ==
         ContentType(mediaType: .text(.html))
     )
-    expect(response.contentLength == 13)
-    expect(try await response.readBody() == ASCII("<html></html>"))
+    #expect(response.contentLength == 13)
+    #expect(try await response.readBody() == ASCII("<html></html>"))
 }
 
-test("BodyBytesResponse") {
+@Test("BodyBytesResponse")
+private func bodyBytesResponse() async throws {
     let bytes = ASCII(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: application/stream\r\n" +
@@ -309,16 +334,17 @@ test("BodyBytesResponse") {
         "\r\n") + [1, 2, 3]
     let stream = InputByteStream(bytes)
     let response = try await Response.decode(from: stream)
-    expect(
+    #expect(
         response.contentType
         ==
         ContentType(mediaType: .application(.stream))
     )
-    expect(response.contentLength == 3)
-    expect(try await response.readBody() == [1, 2, 3])
+    #expect(response.contentLength == 3)
+    #expect(try await response.readBody() == [1, 2, 3])
 }
 
-test("BodyJsonResponse") {
+@Test("BodyJsonResponse")
+private func bodyJsonResponse() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: application/json\r\n" +
@@ -326,30 +352,32 @@ test("BodyJsonResponse") {
         "\r\n" +
         "{'message': 'Hello, World!'}")
     let response = try await Response.decode(from: stream)
-    expect(
+    #expect(
         response.contentType
         ==
         ContentType(mediaType: .application(.json))
     )
-    expect(response.contentLength == 28)
-    expect(
+    #expect(response.contentLength == 28)
+    #expect(
         try await response.readBody()
         ==
         ASCII("{'message': 'Hello, World!'}")
     )
 }
 
-test("BodyZeroContentLenght") {
+@Test("BodyZeroContentLenght")
+private func bodyZeroContentLenght() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(response.contentLength == 0)
-    expect(try await response.readBody() == [])
+    #expect(response.contentLength == 0)
+    #expect(try await response.readBody() == [])
 }
 
-test("BodyChunked") {
+@Test("BodyChunked")
+private func bodyChunked() async throws {
     let stream = InputByteStream(
         "HTTP/1.1 200 OK\r\n" +
         "Transfer-Encoding: chunked\r\n" +
@@ -359,7 +387,5 @@ test("BodyChunked") {
         "0\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
-    expect(try await response.readBody() == ASCII("Hello, World!"))
+    #expect(try await response.readBody() == ASCII("Hello, World!"))
 }
-
-await run()

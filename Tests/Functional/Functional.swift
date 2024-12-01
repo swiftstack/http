@@ -1,42 +1,37 @@
-import Test
+import Testing
 import Event
 @testable import HTTP
 
-func setup(
+private func setup(
     port: Int,
     serverCode: @escaping (Server) async throws -> Void,
     clientCode: @escaping (Client) async throws -> Void,
-    file: StaticString = #file,
-    line: UInt = #line
+    sourceLocation: Testing.SourceLocation = #_sourceLocation
 ) async {
     Task {
-        do {
+        await #expect(throws: Never.self) {
             let server = try Server(host: "127.0.0.1", port: port)
             try await serverCode(server)
             try await server.start()
-        } catch {
-            fail(String(describing: error), file: file, line: line)
-            await loop.terminate()
         }
+        await loop.terminate()
     }
 
     Task {
-        do {
+        await #expect(throws: Never.self) {
             let client = Client(host: "127.0.0.1", port: port)
             try await Task.sleep(for: .milliseconds(1))
             try await client.connect()
             try await clientCode(client)
-        } catch {
-            fail(String(describing: error), file: file, line: line)
         }
-
         await loop.terminate()
     }
 
     await loop.run()
 }
 
-test("Request") {
+@Test("Request")
+private func request() async throws {
     await setup(
         port: 6000,
         serverCode: { server in
@@ -47,13 +42,14 @@ test("Request") {
         clientCode: { client in
             let request = Request(url: "/", method: .get)
             let response = try await client.makeRequest(request)
-            expect(response.status == .ok)
-            expect(try await response.readBody() == [])
+            #expect(response.status == .ok)
+            #expect(try await response.readBody() == [])
         }
     )
 }
 
-test("Get") {
+@Test("Get")
+private func get() async throws {
     await setup(
         port: 6001,
         serverCode: { server in
@@ -63,13 +59,14 @@ test("Get") {
         },
         clientCode: { client in
             let response = try await client.get(path: "/")
-            expect(response.status == .ok)
-            expect(try await response.readBody() == [])
+            #expect(response.status == .ok)
+            #expect(try await response.readBody() == [])
         }
     )
 }
 
-test("Head") {
+@Test("Head")
+private func head() async throws {
     await setup(
         port: 6002,
         serverCode: { server in
@@ -79,13 +76,14 @@ test("Head") {
         },
         clientCode: { client in
             let response = try await client.head(path: "/")
-            expect(response.status == .ok)
-            expect(try await response.readBody() == [])
+            #expect(response.status == .ok)
+            #expect(try await response.readBody() == [])
         }
     )
 }
 
-test("Post") {
+@Test("Post")
+private func post() async throws {
     await setup(
         port: 6003,
         serverCode: { server in
@@ -95,13 +93,14 @@ test("Post") {
         },
         clientCode: { client in
             let response = try await client.post(path: "/")
-            expect(response.status == .ok)
-            expect(try await response.readBody() == [])
+            #expect(response.status == .ok)
+            #expect(try await response.readBody() == [])
         }
     )
 }
 
-test("Put") {
+@Test("Put")
+private func put() async throws {
     await setup(
         port: 6004,
         serverCode: { server in
@@ -111,13 +110,14 @@ test("Put") {
         },
         clientCode: { client in
             let response = try await client.put(path: "/")
-            expect(response.status == .ok)
-            expect(try await response.readBody() == [])
+            #expect(response.status == .ok)
+            #expect(try await response.readBody() == [])
         }
     )
 }
 
-test("Delete") {
+@Test("Delete")
+private func delete() async throws {
     await setup(
         port: 6005,
         serverCode: { server in
@@ -127,13 +127,14 @@ test("Delete") {
         },
         clientCode: { client in
             let response = try await client.delete(path: "/")
-            expect(response.status == .ok)
-            expect(try await response.readBody() == [])
+            #expect(response.status == .ok)
+            #expect(try await response.readBody() == [])
         }
     )
 }
 
-test("Options") {
+@Test("Options")
+private func options() async throws {
     await setup(
         port: 6006,
         serverCode: { server in
@@ -143,13 +144,14 @@ test("Options") {
         },
         clientCode: { client in
             let response = try await client.options(path: "/")
-            expect(response.status == .ok)
-            expect(try await response.readBody() == [])
+            #expect(response.status == .ok)
+            #expect(try await response.readBody() == [])
         }
     )
 }
 
-test("All") {
+@Test("All")
+private func all() async throws {
     await setup(
         port: 6007,
         serverCode: { server in
@@ -159,27 +161,28 @@ test("All") {
         },
         clientCode: { client in
             let getResponse = try await client.get(path: "/")
-            expect(getResponse.status == .ok)
+            #expect(getResponse.status == .ok)
 
             let headResponse = try await client.head(path: "/")
-            expect(headResponse.status == .ok)
+            #expect(headResponse.status == .ok)
 
             let postResponse = try await client.post(path: "/")
-            expect(postResponse.status == .ok)
+            #expect(postResponse.status == .ok)
 
             let putResponse = try await client.put(path: "/")
-            expect(putResponse.status == .ok)
+            #expect(putResponse.status == .ok)
 
             let deleteResponse = try await client.delete(path: "/")
-            expect(deleteResponse.status == .ok)
+            #expect(deleteResponse.status == .ok)
 
             let optionsResponse = try await client.post(path: "/")
-            expect(optionsResponse.status == .ok)
+            #expect(optionsResponse.status == .ok)
         }
     )
 }
 
-test("Json") {
+@Test("JSON")
+private func json() async throws {
     await setup(
         port: 6008,
         serverCode: { server in
@@ -187,21 +190,22 @@ test("Json") {
                 var message: String
             }
             server.route(post: "/") { (model: Model) -> Model in
-                expect(model.message == "Hello, Server!")
+                #expect(model.message == "Hello, Server!")
                 return Model(message: "Hello, Client!")
             }
         },
         clientCode: { client in
             let message = ["message": "Hello, Server!"]
             let response = try await client.post(path: "/", object: message)
-            expect(response.status == .ok)
+            #expect(response.status == .ok)
             let body = try await response.readBody()
-            expect(body == ASCII("{\"message\":\"Hello, Client!\"}"))
+            #expect(body == ASCII("{\"message\":\"Hello, Client!\"}"))
         }
     )
 }
 
-test("FormEncoded") {
+@Test("FormEncoded")
+private func formEncoded() async throws {
     await setup(
         port: 6009,
         serverCode: { server in
@@ -209,7 +213,7 @@ test("FormEncoded") {
                 var message: String
             }
             server.route(post: "/") { (model: Model) -> Response in
-                expect(model.message == "Hello, Server!")
+                #expect(model.message == "Hello, Server!")
                 return try Response(
                     body: ["message": "Hello, Client!"],
                     contentType: .formURLEncoded)
@@ -223,14 +227,15 @@ test("FormEncoded") {
                 path: "/",
                 object: Query(),
                 contentType: .formURLEncoded)
-            expect(response.status == .ok)
+            #expect(response.status == .ok)
             let body = try await response.readBody()
-            expect(body == ASCII("message=Hello,%20Client!"))
+            #expect(body == ASCII("message=Hello,%20Client!"))
         }
     )
 }
 
-test("String") {
+@Test("String")
+private func string() async throws {
     await setup(
         port: 6010,
         serverCode: { server in
@@ -238,7 +243,7 @@ test("String") {
                 var message: String
             }
             server.route(post: "/") { (message: String) -> String in
-                expect(message == "Hello, Server!")
+                #expect(message == "Hello, Server!")
                 return "Hello, Client!"
             }
         },
@@ -246,11 +251,9 @@ test("String") {
             let message = "Hello, Server!"
             let request = try Request(url: "/", method: .post, body: message)
             let response = try await client.makeRequest(request)
-            expect(response.status == .ok)
+            #expect(response.status == .ok)
             let body = try await response.readBody()
-            expect(body == ASCII("Hello, Client!"))
+            #expect(body == ASCII("Hello, Client!"))
         }
     )
 }
-
-await run()

@@ -1,8 +1,9 @@
-import Test
+import Testing
 
 @testable import HTTP
 
-test("MethodsVoid") {
+@Test("MethodsVoid")
+private func methodsVoid() async throws {
     let router = Router()
 
     let methodsCollection: [Router.MethodSet] = [
@@ -27,11 +28,12 @@ test("MethodsVoid") {
     for method in requestMethods {
         let request = Request(url: "/", method: method)
         let response = await router.handle(request)
-        expect(response?.status == .ok)
+        #expect(response?.status == .ok)
     }
 }
 
-test("AllVoid") {
+@Test("AllVoid")
+private func allVoid() async throws {
     let router = Router()
 
     router.route(path: "/", methods: [.all]) {
@@ -43,47 +45,47 @@ test("AllVoid") {
     ]
 
     for method in methods {
-        guard let handler = router.findHandler(
+        let handler = try #require(router.findHandler(
             path: "/",
             methods: Router.MethodSet(method)
-        ) else {
-            fail()
-            return
-        }
+        ))
         let response = try? await handler(Request(url: "/", method: method))
-        expect(response?.status == .ok)
+        #expect(response?.status == .ok)
     }
 }
 
-test("GetRequest") {
+@Test("GetRequest")
+private func getRequest() async throws {
     let router = Router()
 
     router.route(path: "/", methods: [.get]) { (request: Request) in
-        expect(request.url == "/")
-        expect(request.method == .get)
+        #expect(request.url == "/")
+        #expect(request.method == .get)
         return Response(status: .ok)
     }
 
     let request = Request(url: "/", method: .get)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
 
-test("PostRequest") {
+@Test("PostRequest")
+private func postRequest() async throws {
     let router = Router()
 
     router.route(path: "/", methods: [.post]) { (request: Request) in
-        expect(request.url == "/")
-        expect(request.method == .post)
+        #expect(request.url == "/")
+        #expect(request.method == .post)
         return Response(status: .ok)
     }
 
     let request = Request(url: "/", method: .post)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
 
-test("GetURLMatch") {
+@Test("GetURLMatch")
+private func getURLMatch() async throws {
     let router = Router()
 
     struct Page: Decodable {
@@ -92,17 +94,18 @@ test("GetURLMatch") {
     }
 
     router.route(path: "/:name/:number", methods: [.get]) { (page: Page) in
-        expect(page.name == "news")
-        expect(page.number == 2)
+        #expect(page.name == "news")
+        #expect(page.number == 2)
         return Response(status: .ok)
     }
 
     let request = Request(url: "/news/2", method: .get)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
 
-test("PostURLMatch") {
+@Test("PostURLMatch")
+private func postURLMatch() async throws {
     let router = Router()
 
     struct Page: Decodable {
@@ -111,17 +114,18 @@ test("PostURLMatch") {
     }
 
     router.route(path: "/:name/:number", methods: [.post]) { (page: Page) in
-        expect(page.name == "news")
-        expect(page.number == 2)
+        #expect(page.name == "news")
+        #expect(page.number == 2)
         return Response(status: .ok)
     }
 
     let request = Request(url: "/news/2", method: .post)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
 
-test("GetModel") {
+@Test("GetModel")
+private func getModel() async throws {
     let router = Router()
 
     struct Page: Decodable {
@@ -130,17 +134,18 @@ test("GetModel") {
     }
 
     router.route(path: "/", methods: [.get]) { (page: Page) in
-        expect(page.name == "news")
-        expect(page.number == 2)
+        #expect(page.name == "news")
+        #expect(page.number == 2)
         return Response(status: .ok)
     }
 
     let request = Request(url: "/?name=news&number=2", method: .get)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
 
-test("PostModel") {
+@Test("PostModel")
+private func postModel() async throws {
     let router = Router()
 
     struct Page: Codable {
@@ -149,8 +154,8 @@ test("PostModel") {
     }
 
     router.route(path: "/", methods: [.post]) { (page: Page) in
-        expect(page.name == "news")
-        expect(page.number == 2)
+        #expect(page.name == "news")
+        #expect(page.number == 2)
         return Response(status: .ok)
     }
 
@@ -161,7 +166,7 @@ test("PostModel") {
         method: .post,
         body: model)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 
     let urlEncodedRequest = try Request(
         url: "/",
@@ -169,10 +174,11 @@ test("PostModel") {
         body: model,
         contentType: .formURLEncoded)
     let urlEncodedResponse = await router.handle(urlEncodedRequest)
-    expect(urlEncodedResponse?.status == .ok)
+    #expect(urlEncodedResponse?.status == .ok)
 }
 
-test("GetURLMatchModel") {
+@Test("GetURLMatchModel")
+private func getURLMatchModel() async throws {
     let router = Router()
 
     struct Page: Decodable {
@@ -186,19 +192,20 @@ test("GetURLMatchModel") {
 
     router.route(path: "/:name/:number", methods: [.get])
     { (page: Page, params: Params) in
-        expect(page.name == "news")
-        expect(page.number == 2)
-        expect(params.id == 1)
-        expect(params.token == "abcdef")
+        #expect(page.name == "news")
+        #expect(page.number == 2)
+        #expect(params.id == 1)
+        #expect(params.token == "abcdef")
         return Response(status: .ok)
     }
 
     let request = Request(url: "/news/2?id=1&token=abcdef", method: .get)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
 
-test("PostURLMatchModel") {
+@Test("PostURLMatchModel")
+private func postURLMatchModel() async throws {
     let router = Router()
 
     struct Page: Decodable {
@@ -212,10 +219,10 @@ test("PostURLMatchModel") {
 
     router.route(path: "/:name/:number", methods: [.post])
     { (page: Page, params: Params) in
-        expect(page.name == "news")
-        expect(page.number == 2)
-        expect(params.id == 1)
-        expect(params.token == "abcdef")
+        #expect(page.name == "news")
+        #expect(page.number == 2)
+        #expect(params.id == 1)
+        #expect(params.token == "abcdef")
         return Response(status: .ok)
     }
 
@@ -225,7 +232,7 @@ test("PostURLMatchModel") {
         method: .post,
         body: model)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 
     let formURLEncodedRequest = try Request(
         url: "/news/2",
@@ -233,10 +240,11 @@ test("PostURLMatchModel") {
         body: model,
         contentType: .formURLEncoded)
     let formResponse = await router.handle(formURLEncodedRequest)
-    expect(formResponse?.status == .ok)
+    #expect(formResponse?.status == .ok)
 }
 
-test("GetRequestURLMatch") {
+@Test("GetRequestURLMatch")
+private func getRequestURLMatch() async throws {
     let router = Router()
 
     struct Page: Decodable {
@@ -246,19 +254,20 @@ test("GetRequestURLMatch") {
 
     router.route(path: "/:name/:number", methods: [.get])
     { (request: Request, page: Page) in
-        expect(request.url == "/news/2")
-        expect(request.method == .get)
-        expect(page.name == "news")
-        expect(page.number == 2)
+        #expect(request.url == "/news/2")
+        #expect(request.method == .get)
+        #expect(page.name == "news")
+        #expect(page.number == 2)
         return Response(status: .ok)
     }
 
     let request = Request(url: "/news/2", method: .get)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
 
-test("PostRequestURLMatch") {
+@Test("PostRequestURLMatch")
+private func postRequestURLMatch() async throws {
     let router = Router()
 
     struct Page: Decodable {
@@ -268,19 +277,20 @@ test("PostRequestURLMatch") {
 
     router.route(path: "/:name/:number", methods: [.post])
     { (request: Request, page: Page) in
-        expect(request.url == "/news/2")
-        expect(request.method == .post)
-        expect(page.name == "news")
-        expect(page.number == 2)
+        #expect(request.url == "/news/2")
+        #expect(request.method == .post)
+        #expect(page.name == "news")
+        #expect(page.number == 2)
         return Response(status: .ok)
     }
 
     let request = Request(url: "/news/2", method: .post)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
 
-test("GetRequestModel") {
+@Test("GetRequestModel")
+private func getRequestModel() async throws {
     let router = Router()
 
     struct Page: Decodable {
@@ -290,20 +300,21 @@ test("GetRequestModel") {
 
     router.route(path: "/", methods: [.get])
     { (request: Request, page: Page) in
-        expect(request.url == "/?name=news&number=2")
-        expect(request.url.path == "/")
-        expect(request.method == .get)
-        expect(page.name == "news")
-        expect(page.number == 2)
+        #expect(request.url == "/?name=news&number=2")
+        #expect(request.url.path == "/")
+        #expect(request.method == .get)
+        #expect(page.name == "news")
+        #expect(page.number == 2)
         return Response(status: .ok)
     }
 
     let request = Request(url: "/?name=news&number=2", method: .get)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
 
-test("PostRequestModel") {
+@Test("PostRequestModel")
+private func postRequestModel() async throws {
     let router = Router()
 
     struct Page: Codable {
@@ -313,10 +324,10 @@ test("PostRequestModel") {
 
     router.route(path: "/", methods: [.post])
     { (request: Request, page: Page) in
-        expect(request.url == "/")
-        expect(request.method == .post)
-        expect(page.name == "news")
-        expect(page.number == 2)
+        #expect(request.url == "/")
+        #expect(request.method == .post)
+        #expect(page.name == "news")
+        #expect(page.number == 2)
         return Response(status: .ok)
     }
 
@@ -326,7 +337,7 @@ test("PostRequestModel") {
         method: .post,
         body: model)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 
     let formURLEncodedRequest = try Request(
         url: "/",
@@ -334,10 +345,11 @@ test("PostRequestModel") {
         body: model,
         contentType: .formURLEncoded)
     let formResponse = await router.handle(formURLEncodedRequest)
-    expect(formResponse?.status == .ok)
+    #expect(formResponse?.status == .ok)
 }
 
-test("GetRequestURLMatchModel") {
+@Test("GetRequestURLMatchModel")
+private func getRequestURLMatchModel() async throws {
     let router = Router()
 
     struct Page: Decodable {
@@ -352,22 +364,23 @@ test("GetRequestURLMatchModel") {
 
     router.route(path: "/:name/:number", methods: [.get])
     { (request: Request, page: Page, params: Params) in
-        expect(request.url == "/news/2?id=1&token=abcdef")
-        expect(request.url.path == "/news/2")
-        expect(request.method == .get)
-        expect(page.name == "news")
-        expect(page.number == 2)
-        expect(params.id == 1)
-        expect(params.token == "abcdef")
+        #expect(request.url == "/news/2?id=1&token=abcdef")
+        #expect(request.url.path == "/news/2")
+        #expect(request.method == .get)
+        #expect(page.name == "news")
+        #expect(page.number == 2)
+        #expect(params.id == 1)
+        #expect(params.token == "abcdef")
         return Response(status: .ok)
     }
 
     let request = Request(url: "/news/2?id=1&token=abcdef", method: .get)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
 
-test("PostRequestURLMatchModel") {
+@Test("PostRequestURLMatchModel")
+private func postRequestURLMatchModel() async throws {
     let router = Router()
 
     struct Page: Decodable {
@@ -382,12 +395,12 @@ test("PostRequestURLMatchModel") {
 
     router.route(path: "/:name/:number", methods: [.post])
     { (request: Request, page: Page, params: Params) in
-        expect(request.url == "/news/2")
-        expect(request.method == .post)
-        expect(page.name == "news")
-        expect(page.number == 2)
-        expect(params.id == 1)
-        expect(params.token == "abcdef")
+        #expect(request.url == "/news/2")
+        #expect(request.method == .post)
+        #expect(page.name == "news")
+        #expect(page.number == 2)
+        #expect(params.id == 1)
+        #expect(params.token == "abcdef")
         return Response(status: .ok)
     }
 
@@ -397,7 +410,7 @@ test("PostRequestURLMatchModel") {
         method: .post,
         body: model)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 
     let formURLEncodedRequest = try Request(
         url: "/news/2",
@@ -405,21 +418,20 @@ test("PostRequestURLMatchModel") {
         body: model,
         contentType: .formURLEncoded)
     let formResponse = await router.handle(formURLEncodedRequest)
-    expect(formResponse?.status == .ok)
+    #expect(formResponse?.status == .ok)
 }
 
-test("UnicodeRoute") {
+@Test("UnicodeRoute")
+private func unicodeRoute() async throws {
     let router = Router()
 
     router.route(path: "/новости", methods: [.get]) { (request: Request) in
-        expect(request.url == "/новости")
-        expect(request.method == .get)
+        #expect(request.url == "/новости")
+        #expect(request.method == .get)
         return Response(status: .ok)
     }
 
     let request = Request(url: "/новости", method: .get)
     let response = await router.handle(request)
-    expect(response?.status == .ok)
+    #expect(response?.status == .ok)
 }
-
-await run()

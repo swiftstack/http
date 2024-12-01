@@ -26,8 +26,6 @@ let package = Package(
         .package(
             url: "https://github.com/apple/swift-log.git",
             from: "1.0.0"),
-        .package(
-            name: "Test"),
     ],
     targets: [
         .target(
@@ -41,6 +39,12 @@ let package = Package(
                 .product(name: "Logging", package: "swift-log"),
             ],
             swiftSettings: swift6),
+        .testTarget(
+            name: "Tests",
+            dependencies: [
+                .target(name: "HTTP"),
+            ],
+            swiftSettings: swift6),
     ]
 )
 
@@ -52,58 +56,6 @@ let swift6: [SwiftSetting] = [
     .enableUpcomingFeature("ImplicitOpenExistentials"),
     .enableUpcomingFeature("BareSlashRegexLiterals"),
 ]
-
-// MARK: - tests
-
-testTarget("Client") { test in
-    test("Client")
-}
-
-testTarget("Functional") { test in
-    test("Functional")
-}
-
-testTarget("KeyValueCodable") { test in
-    test("Decoder")
-    test("Encoder")
-}
-
-testTarget("Message") { test in
-    test("ChunkedStream")
-    test("HeaderName")
-    test("Headers+Authorization")
-    test("Nginx")
-    test("Request")
-    test("Request+Decode")
-    test("Request+Encode")
-    test("Response")
-    test("Response+Decode")
-    test("Response+Encode")
-}
-
-testTarget("Server") { test in
-    test("Application")
-    test("Middleware")
-    test("Router")
-    test("Server")
-    test("ThrowableRoute")
-}
-
-func testTarget(_ target: String, task: ((String) -> Void) -> Void) {
-    task { test in addTest(target: target, name: test) }
-}
-
-func addTest(target: String, name: String) {
-    package.targets.append(
-        .executableTarget(
-            name: "Tests/\(target)/\(name)",
-            dependencies: [
-                .target(name: "HTTP"),
-                .product(name: "Test", package: "test"),
-            ],
-            path: "Tests/\(target)/\(name)",
-            swiftSettings: swift6))
-}
 
 // MARK: - custom package source
 

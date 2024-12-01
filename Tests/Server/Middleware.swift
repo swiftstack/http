@@ -1,8 +1,9 @@
-import Test
+import Testing
 
 @testable import HTTP
 
-test("Middleware") {
+@Test("Middleware")
+private func middleware() async throws {
     struct TestMiddleware: Middleware {
         public static func chain(
             with handler: @escaping RequestHandler
@@ -28,10 +29,11 @@ test("Middleware") {
     let request = Request(url: "/middleware", method: .get)
     let response = await router.handle(request)
 
-    expect(response?.headers["Custom-Header"] == "Middleware")
+    #expect(response?.headers["Custom-Header"] == "Middleware")
 }
 
-test("MiddlewareOrder") {
+@Test("MiddlewareOrder")
+private func middlewareOrder() async throws {
     struct FirstMiddleware: Middleware {
         public static func chain(
             with handler: @escaping RequestHandler
@@ -70,9 +72,7 @@ test("MiddlewareOrder") {
     let request = Request(url: "/middleware", method: .get)
     let response = await router.handle(request)
 
-    expect(response?.headers["FirstMiddleware"] == "true")
-    expect(response?.headers["SecondMiddleware"] == "true")
-    expect(response?.headers["Middleware"] == "first")
+    #expect(response?.headers["FirstMiddleware"] == "true")
+    #expect(response?.headers["SecondMiddleware"] == "true")
+    #expect(response?.headers["Middleware"] == "first")
 }
-
-await run()

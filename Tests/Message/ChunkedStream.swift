@@ -1,26 +1,29 @@
-import Test
+import Testing
 import Stream
 
 @testable import HTTP
 
-test("OutputStream") {
+@Test("OutputStream")
+private func outputStream() async throws {
     let byteStream = OutputByteStream()
     let chunkedStream = ChunkedStreamWriter(baseStream: byteStream)
     try await chunkedStream.write("Hello, World!")
-    expect(byteStream.stringValue == "d\r\nHello, World!\r\n")
+    #expect(byteStream.stringValue == "d\r\nHello, World!\r\n")
     try await chunkedStream.close()
-    expect(byteStream.stringValue == "d\r\nHello, World!\r\n0\r\n\r\n")
+    #expect(byteStream.stringValue == "d\r\nHello, World!\r\n0\r\n\r\n")
 }
 
-test("InputStream") {
+@Test("InputStream")
+private func inputStream() async throws {
     let chunked = "d\r\nHello, World!\r\n0\r\n\r\n"
     let byteStream = InputByteStream(ASCII(chunked))
     let chunkedStream = ChunkedStreamReader(baseStream: byteStream)
     let string = try await chunkedStream.readUntilEnd(as: String.self)
-    expect(string == "Hello, World!")
+    #expect(string == "Hello, World!")
 }
 
-test("OutputStreamMultiline") {
+@Test("OutputStreamMultiline")
+private func outputStreamMultiline() async throws {
     let byteStream = OutputByteStream()
     let chunkedStream = ChunkedStreamWriter(baseStream: byteStream)
     try await chunkedStream.write("This is the data in the first chunk")
@@ -35,10 +38,11 @@ test("OutputStreamMultiline") {
         "8\r\nsequence\r\n" +
         "0\r\n\r\n"
 
-    expect(byteStream.stringValue == expected)
+    #expect(byteStream.stringValue == expected)
 }
 
-test("InputStreamMultiline") {
+@Test("InputStreamMultiline")
+private func inputStreamMultiline() async throws {
     let chunked = "23\r\nThis is the data in the first chunk\r\n" +
         "1A\r\nand this is the second one\r\n" +
         "3\r\ncon\r\n" +
@@ -51,11 +55,12 @@ test("InputStreamMultiline") {
     let expected = "This is the data in the first chunkand " +
         "this is the second oneconsequence"
 
-    expect(string == expected)
+    #expect(string == expected)
 }
 
 // TODO: make it work with 256 byte buffer
-test("SmallerBufferSize") {
+@Test("SmallerBufferSize")
+private func smallerBufferSize() async throws {
     let chars300 =
         "Simple 30 byte string number 0" +
         "Simple 30 byte string number 1" +
@@ -74,7 +79,5 @@ test("SmallerBufferSize") {
     let chunkedStream = ChunkedStreamReader(baseStream: byteStream)
     let string = try await chunkedStream.readUntilEnd(as: String.self)
 
-    expect(string == chars300)
+    #expect(string == chars300)
 }
-
-await run()

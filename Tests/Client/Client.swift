@@ -1,24 +1,24 @@
 import URL
-import Test
+import Testing
 import Stream
 import Network
 
 @testable import HTTP
 
-test("Initializer") {
+@Test("Initializer")
+func initializer() async throws {
     let client = HTTP.Client(host: "127.0.0.1", port: 80)
-    expect(client.host == URL.Host(address: "127.0.0.1", port: 80))
+    #expect(client.host == URL.Host(address: "127.0.0.1", port: 80))
 }
 
-test("URLInitializer") {
-    guard let client = HTTP.Client(url: "http://127.0.0.1") else {
-        fail()
-        return
-    }
-    expect(client.host == URL.Host(address: "127.0.0.1", port: 80))
+@Test("URLInitializer")
+func urlInitializer() async throws {
+    let client = try #require(try HTTP.Client(url: "http://127.0.0.1"))
+    #expect(client.host == URL.Host(address: "127.0.0.1", port: 80))
 }
 
-test("Request") {
+@Test("Request")
+func request() async throws {
     let requestString =
         "GET / HTTP/1.1\r\n" +
         "Host: 127.0.0.1:8080\r\n" +
@@ -36,11 +36,12 @@ test("Request") {
     let request = Request()
 
     let response = try await client.makeRequest(request, input, output)
-    expect(outputStream.stringValue == requestString)
-    expect(response.status == .ok)
+    #expect(outputStream.stringValue == requestString)
+    #expect(response.status == .ok)
 }
 
-test("Deflate") {
+@Test("Deflate")
+func deflate() async throws {
     let requestString =
         "GET / HTTP/1.1\r\n" +
         "Host: 127.0.0.1:8080\r\n" +
@@ -67,13 +68,14 @@ test("Deflate") {
     let request = Request()
 
     let response = try await client.makeRequest(request, input, output)
-    expect(outputStream.stringValue == requestString)
-    expect(response.status == .ok)
-    expect(response.contentEncoding == [.deflate])
-    expect(try await response.readBody() == ASCII("Hello, World!"))
+    #expect(outputStream.stringValue == requestString)
+    #expect(response.status == .ok)
+    #expect(response.contentEncoding == [.deflate])
+    #expect(try await response.readBody() == ASCII("Hello, World!"))
 }
 
-test("GZip") {
+@Test("GZip")
+func gzip() async throws {
     let requestString =
         "GET / HTTP/1.1\r\n" +
         "Host: 127.0.0.1:8080\r\n" +
@@ -103,10 +105,8 @@ test("GZip") {
     let request = Request()
 
     let response = try await client.makeRequest(request, input, output)
-    expect(outputStream.stringValue == requestString)
-    expect(response.status == .ok)
-    expect(response.contentEncoding == [.gzip])
-    expect(try await response.readBody() == ASCII("Hello, World!"))
+    #expect(outputStream.stringValue == requestString)
+    #expect(response.status == .ok)
+    #expect(response.contentEncoding == [.gzip])
+    #expect(try await response.readBody() == ASCII("Hello, World!"))
 }
-
-await run()

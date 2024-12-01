@@ -1,49 +1,55 @@
-import Test
+import Testing
 
 @testable import HTTP
 
-test("Response") {
+@Test("Response")
+private func response() async throws {
     let response = Response(status: .ok)
-    expect(response.status == .ok)
-    expect(response.contentType == nil)
+    #expect(response.status == .ok)
+    #expect(response.contentType == nil)
 }
 
-test("DefaultStatus") {
+@Test("DefaultStatus")
+private func defaultStatus() async throws {
     let response = Response()
-    expect(response.status == .ok)
-    expect(response.contentType == nil)
+    #expect(response.status == .ok)
+    #expect(response.contentType == nil)
 }
 
-test("ContentType") {
+@Test("ContentType")
+private func contentType() async throws {
     let response = Response(status: .ok, bytes: [], contentType: .json)
-    expect(response.contentType == .json)
+    #expect(response.contentType == .json)
 }
 
-test("Bytes") {
+@Test("Bytes")
+private func bytes() async throws {
     _ = Response(status: .ok, bytes: [], contentType: .stream)
     _ = Response(bytes: [], contentType: .stream)
     _ = Response(bytes: [])
 }
 
-test("String") {
+@Test("String")
+private func string() async throws {
     _ = Response(status: .ok, string: "", contentType: .text)
     _ = Response(string: "", contentType: .text)
     _ = Response(string: "")
 }
 
-test("XML") {
+@Test("XML")
+private func xml() async throws {
     _ = Response(status: .ok, xml: "")
     _ = Response(xml: "")
 }
 
-test("HTML") {
+@Test("HTML")
+private func html() async throws {
     _ = Response(status: .ok, html: "")
     _ = Response(html: "")
 }
 
-test("JavaScript") {
+@Test("JavaScript")
+private func javaScript() async throws {
     _ = Response(status: .ok, javascript: "")
     _ = Response(javascript: "")
 }
-
-await run()
