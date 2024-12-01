@@ -4,8 +4,8 @@ import Event
 
 private func setup(
     port: Int,
-    serverCode: @escaping (Server) async throws -> Void,
-    clientCode: @escaping (Client) async throws -> Void,
+    serverCode: @escaping @Sendable (Server) async throws -> Void,
+    clientCode: @escaping @Sendable (Client) async throws -> Void,
     sourceLocation: Testing.SourceLocation = #_sourceLocation
 ) async {
     Task {

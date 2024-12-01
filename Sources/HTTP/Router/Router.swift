@@ -1,7 +1,7 @@
 public typealias RequestHandler = (Request) async throws -> Response
 
 public class Router: RouterProtocol {
-    public struct MethodSet: OptionSet {
+    public struct MethodSet: OptionSet, Sendable {
         public let rawValue: UInt8
 
         public init(rawValue: UInt8) {

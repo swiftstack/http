@@ -1,6 +1,6 @@
 import Stream
 
-public enum Charset: Equatable {
+public enum Charset: Equatable, Sendable {
     case utf8
     case ascii
     case isoLatin1

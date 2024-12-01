@@ -1,6 +1,7 @@
 import JSON
 
-public final class Response {
+// FIXME: Sendable
+public final class Response: @unchecked Sendable {
     public var status: Status = .ok
     public var version: Version = .oneOne
 

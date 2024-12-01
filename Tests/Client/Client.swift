@@ -6,19 +6,19 @@ import Network
 @testable import HTTP
 
 @Test("Initializer")
-func initializer() async throws {
+private func initializer() async throws {
     let client = HTTP.Client(host: "127.0.0.1", port: 80)
     #expect(client.host == URL.Host(address: "127.0.0.1", port: 80))
 }
 
 @Test("URLInitializer")
-func urlInitializer() async throws {
+private func urlInitializer() async throws {
     let client = try #require(try HTTP.Client(url: "http://127.0.0.1"))
     #expect(client.host == URL.Host(address: "127.0.0.1", port: 80))
 }
 
 @Test("Request")
-func request() async throws {
+private func request() async throws {
     let requestString =
         "GET / HTTP/1.1\r\n" +
         "Host: 127.0.0.1:8080\r\n" +
@@ -41,7 +41,7 @@ func request() async throws {
 }
 
 @Test("Deflate")
-func deflate() async throws {
+private func deflate() async throws {
     let requestString =
         "GET / HTTP/1.1\r\n" +
         "Host: 127.0.0.1:8080\r\n" +
@@ -75,7 +75,7 @@ func deflate() async throws {
 }
 
 @Test("GZip")
-func gzip() async throws {
+private func gzip() async throws {
     let requestString =
         "GET / HTTP/1.1\r\n" +
         "Host: 127.0.0.1:8080\r\n" +

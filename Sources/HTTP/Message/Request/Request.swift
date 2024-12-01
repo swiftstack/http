@@ -2,7 +2,8 @@ import URL
 import JSON
 import Stream
 
-public final class Request {
+// FIXME: Sendable
+public final class Request: @unchecked Sendable {
     public var method: Method
     public var url: URL
     public var version: Version

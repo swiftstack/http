@@ -3,7 +3,8 @@ import Stream
 import Network
 import Platform
 
-public class Server {
+// FIXME: Sendable
+public class Server: @unchecked Sendable {
     public var bufferSize: Int
 
     let tcpServer: TCP.Server

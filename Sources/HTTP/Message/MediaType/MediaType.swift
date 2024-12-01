@@ -1,4 +1,4 @@
-public enum MediaType: Equatable {
+public enum MediaType: Equatable, Sendable {
     case application(ApplicationSubtype)
     case audio(AudioSubtype)
     case image(ImageSubtype)
@@ -8,7 +8,7 @@ public enum MediaType: Equatable {
     case any
 }
 
-public enum ApplicationSubtype {
+public enum ApplicationSubtype: Sendable {
     case json
     case javascript
     case formURLEncoded
@@ -22,7 +22,7 @@ public enum ApplicationSubtype {
     case any
 }
 
-public enum AudioSubtype {
+public enum AudioSubtype: Sendable {
     case mp4
     case aac
     case mpeg
@@ -31,7 +31,7 @@ public enum AudioSubtype {
     case any
 }
 
-public enum ImageSubtype {
+public enum ImageSubtype: Sendable {
     case gif
     case jpeg
     case png
@@ -43,12 +43,12 @@ public enum ImageSubtype {
     case any
 }
 
-public enum MultipartSubtype {
+public enum MultipartSubtype: Sendable {
     case formData
     case any
 }
 
-public enum TextSubtype {
+public enum TextSubtype: Sendable {
     case css
     case csv
     case html
@@ -58,7 +58,7 @@ public enum TextSubtype {
     case any
 }
 
-public enum VideoSubtype {
+public enum VideoSubtype: Sendable {
     case mpeg
     case mp4
     case ogg

@@ -1,5 +1,5 @@
 extension Request {
-    public enum Method {
+    public enum Method: Sendable {
         case get
         case head
         case post

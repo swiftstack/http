@@ -24,7 +24,7 @@ extension HeaderName {
     static let setCookie = HeaderName("Set-Cookie")
 }
 
-public struct HeaderName: Hashable {
+public struct HeaderName: Hashable, Sendable {
     let bytes: [UInt8]
 
     public let _hashValue: Int

@@ -1,4 +1,4 @@
-public struct ContentType: Equatable {
+public struct ContentType: Equatable, Sendable {
     public var mediaType: MediaType
     public var charset: Charset?
     public var boundary: Boundary?
@@ -21,7 +21,7 @@ extension ContentType {
     }
 }
 
-public struct Boundary: Equatable {
+public struct Boundary: Equatable, Sendable {
     public let bytes: [UInt8]
 
     public init(_ bytes: [UInt8]) throws {
