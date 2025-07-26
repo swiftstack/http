@@ -3,7 +3,7 @@ import Event
 @testable import HTTP
 
 private func setup(
-    port: Int,
+    port: Port,
     serverCode: @escaping @Sendable (Server) async throws -> Void,
     clientCode: @escaping @Sendable (Client) async throws -> Void,
     sourceLocation: Testing.SourceLocation = #_sourceLocation

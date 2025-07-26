@@ -11,14 +11,20 @@ public class Server: @unchecked Sendable {
 
     public let router = Router(middleware: [ErrorHandlerMiddleware.self])
 
-    public init(host: String, port: Int, bufferSize: Int = 4096) throws {
+    public init(
+        _ endpoint: Endpoint,
+        bufferSize: Int = 4096
+    ) throws {
         self.bufferSize = bufferSize
-        self.tcpServer = try TCP.Server(host: host, port: port)
+        self.tcpServer = try TCP.Server(endpoint)
     }
 
-    public init(host: String, reusePort: Int, bufferSize: Int = 4096) throws {
-        self.bufferSize = bufferSize
-        self.tcpServer = try TCP.Server(host: host, reusePort: reusePort)
+    public convenience init(
+        host: Endpoint.Host,
+        port: Port,
+        bufferSize: Int = 4096
+    ) throws {
+        try self.init(.host(host, port: port), bufferSize: bufferSize)
     }
 
     public var address: String {

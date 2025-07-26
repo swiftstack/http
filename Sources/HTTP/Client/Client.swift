@@ -9,11 +9,11 @@ public class Client {
     var stream: BufferedStream<TCP.Stream>?
 
     public var isConnected: Bool {
-        return tcpClient.isConnected
+        tcpClient.isConnected
     }
 
-    var host: URL.Host {
-        return URL.Host(address: tcpClient.host, port: tcpClient.port)
+    var endpoint: Endpoint {
+        tcpClient.endpoint
     }
 
     public enum Compression {
@@ -25,16 +25,19 @@ public class Client {
     public var compression: [Compression] = [.gzip, .deflate]
     public var userAgent: String? = "swiftstack/http"
 
-    public init(host: String, port: Int? = nil) {
+    public init(host: Endpoint.Host, port: Port? = nil) {
         let port = port ?? 80
         self.tcpClient = Network.TCP.Client(host: host, port: port)
     }
 
     public convenience init?(url: URL) {
-        guard let host = url.host else {
+        guard
+            let host = url.host,
+            let port = try? Port(host.port ?? 80)
+        else {
             return nil
         }
-        self.init(host: host.address, port: host.port)
+        self.init(host: .init(rawValue: host.address), port: port)
     }
 
     public func connect() async throws {
@@ -81,9 +84,7 @@ public class Client {
     }
 
     private func updateHeaders(_ request: inout Request) {
-        request.host = URL.Host(
-            address: tcpClient.host,
-            port: tcpClient.port)
+        request.host = URL.Host(endpoint: endpoint)
 
         if request.userAgent == nil && self.userAgent != nil {
             request.userAgent = self.userAgent
@@ -154,5 +155,16 @@ extension Client {
             body: object,
             contentType: type)
         return try await makeRequest(request)
+    }
+}
+
+private extension URL.Host {
+    init(endpoint: Network.Endpoint) {
+        switch endpoint {
+        case .host(let host, let port):
+            self.init(address: host.rawValue, port: Int(port.rawValue))
+        case .unix(let path):
+            self.init(address: path)
+        }
     }
 }
