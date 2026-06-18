@@ -48,6 +48,11 @@ let package = Package(
             dependencies: [
                 .target(name: "HTTP"),
             ]),
+        .executableTarget(
+            name: "Benchmarks",
+            dependencies: ["HTTP"],
+            path: "./Benchmarks",
+        ),
     ]
 )
 
