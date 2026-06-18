@@ -12,7 +12,7 @@ extension Array where Element == Request.AcceptCharset {
             guard try await stream.consume(.comma) else {
                 break
             }
-            try await stream.consume(while: { $0 == .whitespace })
+            try await stream.consume(while: { $0 == .space })
         }
         return values
     }

@@ -8,7 +8,7 @@ extension Array where Element == SetCookie {
             cookies.append(try await .decode(from: stream))
             // should be separated by a semi-colon and a space ('; ')
             guard
-                try await stream.consume(sequence: [.semicolon, .whitespace])
+                try await stream.consume(sequence: [.semicolon, .space])
             else {
                 break
             }
@@ -21,7 +21,7 @@ extension Array where Element == SetCookie {
             try await self[i].encode(to: stream)
             if i + 1 < count {
                 try await stream.write(.semicolon)
-                try await stream.write(.whitespace)
+                try await stream.write(.space)
             }
         }
     }
@@ -45,7 +45,7 @@ extension SetCookie {
         while true {
             // should be separated by a semi-colon and a space ('; ')
             guard
-                try await stream.consume(sequence: [.semicolon, .whitespace])
+                try await stream.consume(sequence: [.semicolon, .space])
             else {
                 break
             }
@@ -63,7 +63,7 @@ extension SetCookie {
             }
             // only in case if the attribute has a value
             func readValue(allowedBytes: AllowedBytes) async throws -> String {
-                try await consume(.equal)
+                try await consume(.equals)
                 return try await stream.read(allowedBytes: allowedBytes) {
                     return String(decoding: $0, as: UTF8.self)
                 }
@@ -86,7 +86,7 @@ extension SetCookie {
                 cookie.expires = date
 
             case Bytes.maxAge.lowercasedHashValue:
-                try await consume(.equal)
+                try await consume(.equals)
                 guard let maxAge = try? await stream.parse(Int.self) else {
                     throw Error.invalidSetCookieHeader
                 }
@@ -115,47 +115,47 @@ extension SetCookie {
 
         if let domain = self.domain {
             try await stream.write(.semicolon)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(Bytes.domain)
-            try await stream.write(.equal)
+            try await stream.write(.equals)
             try await stream.write(domain)
         }
         if let path = self.path {
             try await stream.write(.semicolon)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(Bytes.path)
-            try await stream.write(.equal)
+            try await stream.write(.equals)
             try await stream.write(path)
         }
         if let expires = self.expires {
             try await stream.write(.semicolon)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(Bytes.expires)
-            try await stream.write(.equal)
+            try await stream.write(.equals)
             try await stream.write(expires.rawValue)
         }
         if let maxAge = self.maxAge {
             try await stream.write(.semicolon)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(Bytes.maxAge)
-            try await stream.write(.equal)
+            try await stream.write(.equals)
             try await stream.write(String(describing: maxAge))
         }
         if let sameSite = self.sameSite {
             try await stream.write(.semicolon)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(Bytes.sameSite)
-            try await stream.write(.equal)
+            try await stream.write(.equals)
             try await stream.write(sameSite)
         }
         if self.secure == true {
             try await stream.write(.semicolon)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(Bytes.secure)
         }
         if self.httpOnly == true {
             try await stream.write(.semicolon)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(Bytes.httpOnly)
         }
     }

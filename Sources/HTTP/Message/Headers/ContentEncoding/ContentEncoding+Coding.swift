@@ -1,3 +1,4 @@
+import ASCII
 import Stream
 
 extension Array where Element == ContentEncoding {
@@ -9,7 +10,7 @@ extension Array where Element == ContentEncoding {
             guard try await stream.consume(.comma) else {
                 break
             }
-            try await stream.consume(while: { $0 == .whitespace })
+            try await stream.consume(while: { $0 == .space })
         }
         return values
     }
@@ -18,7 +19,7 @@ extension Array where Element == ContentEncoding {
         for i in startIndex..<endIndex {
             if i != startIndex {
                 try await stream.write(.comma)
-                try await stream.write(.whitespace)
+                try await stream.write(.space)
             }
             try await self[i].encode(to: stream)
         }

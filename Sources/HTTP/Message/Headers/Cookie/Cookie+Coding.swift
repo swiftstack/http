@@ -7,7 +7,7 @@ extension Array where Element == Cookie {
             cookies.append(try await Cookie.decode(from: stream))
             // should be separated by a semi-colon and a space ('; ')
             guard
-                try await stream.consume(sequence: [.semicolon, .whitespace])
+                try await stream.consume(sequence: [.semicolon, .space])
             else {
                 break
             }
@@ -20,7 +20,7 @@ extension Array where Element == Cookie {
             try await self[i].encode(to: stream)
             if i + 1 < count {
                 try await stream.write(.semicolon)
-                try await stream.write(.whitespace)
+                try await stream.write(.space)
             }
         }
     }
@@ -35,7 +35,7 @@ extension Cookie {
             return String(decoding: bytes, as: UTF8.self)
         }
 
-        guard try await stream.consume(.equal) else {
+        guard try await stream.consume(.equals) else {
             throw Error.invalidCookieHeader
         }
 
@@ -48,7 +48,7 @@ extension Cookie {
 
     func encode<T: StreamWriter>(to stream: T) async throws {
         try await stream.write(name)
-        try await stream.write(.equal)
+        try await stream.write(.equals)
         try await stream.write(value)
     }
 }

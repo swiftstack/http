@@ -9,7 +9,7 @@ extension Request.Authorization {
 
     static func decode<T: StreamReader>(from stream: T) async throws -> Self {
         func readCredentials() async throws -> String {
-            guard try await stream.consume(.whitespace) else {
+            guard try await stream.consume(.space) else {
                 throw Error.invalidAuthorizationHeader
             }
             // FIXME: validate with value-specific rule
@@ -18,7 +18,7 @@ extension Request.Authorization {
             }
         }
 
-        let bytes = try await stream.read(until: .whitespace)
+        let bytes = try await stream.read(until: .space)
 
         switch bytes.lowercasedHashValue {
         case Bytes.basic.lowercasedHashValue:
@@ -38,19 +38,19 @@ extension Request.Authorization {
         switch self {
         case .basic(let credentials):
             try await stream.write(Bytes.basic)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(credentials)
         case .bearer(let credentials):
             try await stream.write(Bytes.bearer)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(credentials)
         case .token(let credentials):
             try await stream.write(Bytes.token)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(credentials)
         case .custom(let schema, let credentials):
             try await stream.write(schema)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await stream.write(credentials)
         }
     }

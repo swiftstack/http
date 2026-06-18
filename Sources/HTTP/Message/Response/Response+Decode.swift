@@ -9,7 +9,7 @@ extension Response {
         response.contentLength = nil
         do {
             response.version = try await Version.decode(from: stream)
-            guard try await stream.consume(.whitespace) else {
+            guard try await stream.consume(.space) else {
                 throw Error.invalidStartLine
             }
 
@@ -41,7 +41,7 @@ extension Response {
                 guard try await stream.consume(.colon) else {
                     throw Error.invalidResponse
                 }
-                try await stream.consume(while: { $0 == .whitespace })
+                try await stream.consume(while: { $0 == .space })
 
                 switch name {
                 case .connection:

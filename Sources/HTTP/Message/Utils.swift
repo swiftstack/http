@@ -41,7 +41,7 @@ extension Int {
 extension Collection where Element == UInt8, Index == Int {
     @inline(__always)
     func trimmingLeftSpace() -> SubSequence {
-        if startIndex < endIndex && self[startIndex] == .whitespace {
+        if startIndex < endIndex && self[startIndex] == .space {
             return self.dropFirst()
         }
         return self[...]
@@ -49,7 +49,7 @@ extension Collection where Element == UInt8, Index == Int {
 
     @inline(__always)
     func trimmingRightSpace() -> SubSequence {
-        if startIndex < endIndex && self[endIndex-1] == .whitespace {
+        if startIndex < endIndex && self[endIndex-1] == .space {
             return self.dropLast()
         }
         return self[...]

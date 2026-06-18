@@ -9,12 +9,12 @@ extension Request {
         let request = Self()
         do {
             request.method = try await Request.Method.decode(from: stream)
-            guard try await stream.consume(.whitespace) else {
+            guard try await stream.consume(.space) else {
                 throw Error.invalidStartLine
             }
 
             request.url = try await URL.decode(from: stream)
-            guard try await stream.consume(.whitespace) else {
+            guard try await stream.consume(.space) else {
                 throw Error.invalidStartLine
             }
 
@@ -46,7 +46,7 @@ extension Request {
                 guard try await stream.consume(.colon) else {
                     throw Error.invalidHeaderName
                 }
-                try await stream.consume(while: { $0 == .whitespace })
+                try await stream.consume(while: { $0 == .space })
 
                 switch name {
                 case .host:

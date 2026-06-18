@@ -14,15 +14,19 @@ let package = Package(
     ],
     dependencies: [
         .package(
-            name: "URL"),
+            name: "ASCII"),
         .package(
-            name: "Network"),
+            name: "URL"),
         .package(
             name: "Stream"),
         .package(
-            name: "DCompression"),
+            name: "Network"),
+        .package(
+            name: "Compression"),
         .package(
             name: "JSON"),
+        .package(
+            name: "URL"),
         .package(
             url: "https://github.com/apple/swift-log.git",
             from: "1.0.0"),
@@ -31,11 +35,12 @@ let package = Package(
         .target(
             name: "HTTP",
             dependencies: [
-                .product(name: "URL", package: "url"),
-                .product(name: "JSON", package: "json"),
+                .product(name: "ASCII", package: "ascii"),
                 .product(name: "Stream", package: "stream"),
                 .product(name: "Network", package: "network"),
-                .product(name: "DCompression", package: "DCompression"),
+                .product(name: "Compression", package: "Compression"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "URL", package: "url"),
                 .product(name: "Logging", package: "swift-log"),
             ]),
         .testTarget(

@@ -6,7 +6,7 @@ extension Response {
     public func encode<T: StreamWriter>(to stream: T) async throws {
         // Start line
         try await version.encode(to: stream)
-        try await stream.write(.whitespace)
+        try await stream.write(.space)
         try await status.encode(to: stream)
         try await stream.write(Constants.lineEnd)
 
@@ -18,7 +18,7 @@ extension Response {
         ) async throws {
             try await stream.write(name.bytes)
             try await stream.write(.colon)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await encoder(stream)
             try await stream.write(Constants.lineEnd)
         }

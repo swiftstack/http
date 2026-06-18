@@ -16,7 +16,7 @@ extension Array where Element == TransferEncoding {
                 values.append(value)
                 startIndex = endIndex.advanced(by: 1)
                 if startIndex < bytes.endIndex &&
-                    bytes[startIndex] == .whitespace {
+                    bytes[startIndex] == .space {
                     startIndex += 1
                 }
             }

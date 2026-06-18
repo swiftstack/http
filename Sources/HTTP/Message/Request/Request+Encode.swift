@@ -7,12 +7,12 @@ extension Request {
     public func encode<T: StreamWriter>(to stream: T) async throws {
         // Start Line
         try await method.encode(to: stream)
-        try await stream.write(.whitespace)
+        try await stream.write(.space)
         try await url.encode(\URL.path, to: stream)
         if method == .get {
             try await url.encode(\URL.query, to: stream)
         }
-        try await stream.write(.whitespace)
+        try await stream.write(.space)
         try await version.encode(to: stream)
         try await stream.write(Constants.lineEnd)
 
@@ -24,7 +24,7 @@ extension Request {
         ) async throws {
             try await stream.write(name.bytes)
             try await stream.write(.colon)
-            try await stream.write(.whitespace)
+            try await stream.write(.space)
             try await encoder(stream)
             try await stream.write(Constants.lineEnd)
         }
