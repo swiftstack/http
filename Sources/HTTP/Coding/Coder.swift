@@ -2,7 +2,7 @@ import URL
 import JSON
 import Stream
 import Network
-import DCompression
+import Compression
 
 // MARK: Coder
 
