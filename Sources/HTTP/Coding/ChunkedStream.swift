@@ -19,8 +19,8 @@ class ChunkedStreamWriter: StreamWriter {
         try await write(&copy, byteCount: 1)
     }
 
-    func write<T: BinaryInteger>(_ value: T) async throws {
-        var copy = value
+    func write<T: FixedWidthInteger>(_ value: T) async throws {
+        var copy = value.bigEndian
         try await write(&copy, byteCount: MemoryLayout<T>.size)
     }
 
