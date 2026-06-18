@@ -1,4 +1,4 @@
-public struct URLParamMatcher {
+public struct URLParamMatcher: Sendable {
     public let params: [(name: String, index: Int)]
 
     public init(_ url: String) {

@@ -1,4 +1,4 @@
-public struct Cookie: Equatable {
+public struct Cookie: Equatable, Sendable {
     public var name: String
     public var value: String
 

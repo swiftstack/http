@@ -2,7 +2,7 @@ import struct Foundation.Date
 import struct Foundation.TimeZone
 import class Foundation.DateFormatter
 
-public struct SetCookie: Equatable {
+public struct SetCookie: Equatable, Sendable {
     public var cookie: Cookie
     public var domain: String?
     public var path: String?
