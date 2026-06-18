@@ -8,13 +8,13 @@ import Network
 @Test("Initializer")
 private func initializer() async throws {
     let client = HTTP.Client(host: "127.0.0.1", port: 80)
-    #expect(client.host == URL.Host(address: "127.0.0.1", port: 80))
+    #expect(client.endpoint == .host("127.0.0.1", port: 80))
 }
 
 @Test("URLInitializer")
 private func urlInitializer() async throws {
     let client = try #require(try HTTP.Client(url: "http://127.0.0.1"))
-    #expect(client.host == URL.Host(address: "127.0.0.1", port: 80))
+    #expect(client.endpoint == .host("127.0.0.1", port: 80))
 }
 
 @Test("Request")
