@@ -13,7 +13,7 @@ extension ContentType {
             guard try await stream.consume(.semicolon) else {
                 throw Error.invalidContentTypeHeader
             }
-            try await stream.consume(while: { $0 == .whitespace })
+            try await stream.consume(while: { $0 == .space })
 
             let boundary = try await Boundary.decode(from: stream)
             return .init(multipart: subtype, boundary: boundary)
@@ -22,7 +22,7 @@ extension ContentType {
             guard try await stream.consume(.semicolon) else {
                 return .init(mediaType: mediaType)!
             }
-            try await stream.consume(while: { $0 == .whitespace })
+            try await stream.consume(while: { $0 == .space })
 
             // FIXME: validate with value-specific rule
             guard try await stream.consume(sequence: Bytes.charset) else {

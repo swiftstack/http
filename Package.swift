@@ -16,8 +16,6 @@ let package = Package(
         .package(
             name: "ASCII"),
         .package(
-            name: "URL"),
-        .package(
             name: "Stream"),
         .package(
             name: "Network"),
