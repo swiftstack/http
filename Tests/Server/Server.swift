@@ -12,8 +12,8 @@ private func server() async throws {
     }
 
     let request = "GET /test HTTP/1.1\r\n\r\n"
-    let inputStream = InputByteStream([UInt8](request.utf8))
-    let outputStream = OutputByteStream()
+    let inputStream = MemoryStream([UInt8](request.utf8))
+    let outputStream = MemoryStream()
 
     try? await server.process(
         inputStream: .init(baseStream: inputStream),
@@ -44,8 +44,8 @@ private func expect() async throws {
         "\r\n"
     let body = "name=tony"
 
-    let inputStream = InputByteStream(request + body)
-    let outputStream = OutputByteStream()
+    let inputStream = MemoryStream(request + body)
+    let outputStream = MemoryStream()
 
     try? await server.process(
         inputStream: .init(baseStream: inputStream),

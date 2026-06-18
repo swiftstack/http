@@ -8,49 +8,49 @@ import Stream
 
 @Test("Get")
 private func get() async throws {
-    let stream = InputByteStream("GET /test HTTP/1.1\r\n\r\n")
+    let stream = MemoryStream("GET /test HTTP/1.1\r\n\r\n")
     let request = try await Request.decode(from: stream)
     #expect(request.method == Request.Method.get)
 }
 
 @Test("Head")
 private func head() async throws {
-    let stream = InputByteStream("HEAD /test HTTP/1.1\r\n\r\n")
+    let stream = MemoryStream("HEAD /test HTTP/1.1\r\n\r\n")
     let request = try await Request.decode(from: stream)
     #expect(request.method == Request.Method.head)
 }
 
 @Test("Post")
 private func post() async throws {
-    let stream = InputByteStream("POST /test HTTP/1.1\r\n\r\n")
+    let stream = MemoryStream("POST /test HTTP/1.1\r\n\r\n")
     let request = try await Request.decode(from: stream)
     #expect(request.method == Request.Method.post)
 }
 
 @Test("Put")
 private func put() async throws {
-    let stream = InputByteStream("PUT /test HTTP/1.1\r\n\r\n")
+    let stream = MemoryStream("PUT /test HTTP/1.1\r\n\r\n")
     let request = try await Request.decode(from: stream)
     #expect(request.method == Request.Method.put)
 }
 
 @Test("Delete")
 private func delete() async throws {
-    let stream = InputByteStream("DELETE /test HTTP/1.1\r\n\r\n")
+    let stream = MemoryStream("DELETE /test HTTP/1.1\r\n\r\n")
     let request = try await Request.decode(from: stream)
     #expect(request.method == Request.Method.delete)
 }
 
 @Test("Version")
 private func version() async throws {
-    let stream = InputByteStream("GET /test HTTP/1.1\r\n\r\n")
+    let stream = MemoryStream("GET /test HTTP/1.1\r\n\r\n")
     let request = try await Request.decode(from: stream)
     #expect(request.version == Version.oneOne)
 }
 
 @Test("Url")
 private func url() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET /test?k1=v1&k2=v2#fragment HTTP/1.1\r\n" +
         "\r\n")
     let request = try await Request.decode(from: stream)
@@ -61,7 +61,7 @@ private func url() async throws {
 
 @Test("InvalidRequest")
 private func invalidRequest() async throws {
-    let stream = InputByteStream("GET\r\n\r\n")
+    let stream = MemoryStream("GET\r\n\r\n")
     await #expect(throws: Error.invalidStartLine) {
         try await Request.decode(from: stream)
     }
@@ -69,7 +69,7 @@ private func invalidRequest() async throws {
 
 @Test("InvalidRequest2")
 private func invalidRequest2() async throws {
-    let stream = InputByteStream("GET \r\n\r\n")
+    let stream = MemoryStream("GET \r\n\r\n")
     await #expect(throws: Error.invalidStartLine) {
         try await Request.decode(from: stream)
     }
@@ -77,7 +77,7 @@ private func invalidRequest2() async throws {
 
 @Test("InvalidMethod")
 private func invalidMethod() async throws {
-    let stream = InputByteStream("BAD /test HTTP/1.1\r\n\r\n")
+    let stream = MemoryStream("BAD /test HTTP/1.1\r\n\r\n")
     await #expect(throws: Error.invalidMethod) {
         try await Request.decode(from: stream)
     }
@@ -85,7 +85,7 @@ private func invalidMethod() async throws {
 
 @Test("InvalidVersion")
 private func invalidVersion() async throws {
-    let stream = InputByteStream("GET /test HTTP/0.1\r\n\r\n")
+    let stream = MemoryStream("GET /test HTTP/0.1\r\n\r\n")
     await #expect(throws: Error.invalidVersion) {
         try await Request.decode(from: stream)
     }
@@ -93,7 +93,7 @@ private func invalidVersion() async throws {
 
 @Test("InvalidVersion2")
 private func invalidVersion2() async throws {
-    let stream = InputByteStream("GET /test HTTP/1.1WUT\r\n\r\n")
+    let stream = MemoryStream("GET /test HTTP/1.1WUT\r\n\r\n")
     await #expect(throws: Error.invalidRequest) {
         try await Request.decode(from: stream)
     }
@@ -101,7 +101,7 @@ private func invalidVersion2() async throws {
 
 @Test("InvalidVersion3")
 private func invalidVersion3() async throws {
-    let stream = InputByteStream("GET /test HTTP/1.")
+    let stream = MemoryStream("GET /test HTTP/1.")
     await #expect(throws: Error.unexpectedEnd) {
         try await Request.decode(from: stream)
     }
@@ -109,7 +109,7 @@ private func invalidVersion3() async throws {
 
 @Test("InvalidVersion4")
 private func invalidVersion4() async throws {
-    let stream = InputByteStream("GET /test HTPP/1.1\r\n\r\n")
+    let stream = MemoryStream("GET /test HTPP/1.1\r\n\r\n")
     await #expect(throws: Error.invalidVersion) {
         try await Request.decode(from: stream)
     }
@@ -117,7 +117,7 @@ private func invalidVersion4() async throws {
 
 @Test("InvalidEnd")
 private func invalidEnd() async throws {
-    let stream = InputByteStream("GET /test HTTP/1.1\r\n")
+    let stream = MemoryStream("GET /test HTTP/1.1\r\n")
     await #expect(throws: Error.unexpectedEnd) {
         try await Request.decode(from: stream)
     }
@@ -127,7 +127,7 @@ private func invalidEnd() async throws {
 
 @Test("HostHeader")
 private func hostHeader() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Host: 0.0.0.0:5000\r\n" +
         "\r\n")
@@ -138,7 +138,7 @@ private func hostHeader() async throws {
 
 @Test("HostDomainHeader")
 private func hostDomainHeader() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Host: domain.com:5000\r\n" +
         "\r\n")
@@ -149,7 +149,7 @@ private func hostDomainHeader() async throws {
 
 @Test("HostEncodedHeader")
 private func hostEncodedHeader() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Host: xn--d1acufc.xn--p1ai:5000\r\n" +
         "\r\n")
@@ -160,7 +160,7 @@ private func hostEncodedHeader() async throws {
 
 @Test("UserAgentHeader")
 private func userAgentHeader() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "User-Agent: Mozilla/5.0\r\n" +
         "\r\n")
@@ -170,7 +170,7 @@ private func userAgentHeader() async throws {
 
 @Test("AcceptHeader")
 private func acceptHeader() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Accept: text/html,application/xml;q=0.9,*/*;q=0.8\r\n" +
         "\r\n")
@@ -184,7 +184,7 @@ private func acceptHeader() async throws {
 
 @Test("AcceptLanguageHeader")
 private func acceptLanguageHeader() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Accept-Language: en-US,en;q=0.5\r\n" +
         "\r\n")
@@ -197,7 +197,7 @@ private func acceptLanguageHeader() async throws {
 
 @Test("AcceptEncodingHeader")
 private func acceptEncodingHeader() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Accept-Encoding: gzip, deflate\r\n" +
         "\r\n")
@@ -207,7 +207,7 @@ private func acceptEncodingHeader() async throws {
 
 @Test("AcceptCharset")
 private func acceptCharset() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Accept-Charset: ISO-8859-1,utf-7,utf-8;q=0.7,*;q=0.7\r\n" +
         "\r\n")
@@ -223,7 +223,7 @@ private func acceptCharset() async throws {
 
 @Test("AcceptCharsetSpaceSeparator")
 private func acceptCharsetSpaceSeparator() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Accept-Charset: ISO-8859-1, utf-8\r\n" +
         "\r\n")
@@ -237,7 +237,7 @@ private func acceptCharsetSpaceSeparator() async throws {
 
 @Test("Authorization")
 private func authorization() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Authorization: Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==\r\n" +
         "\r\n")
@@ -249,7 +249,7 @@ private func authorization() async throws {
 
 @Test("CustomHeader")
 private func customHeader() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "User: guest\r\n" +
         "\r\n")
@@ -259,7 +259,7 @@ private func customHeader() async throws {
 
 @Test("TwoHeaders")
 private func twoHeaders() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Host: 0.0.0.0:5000\r\n" +
         "User-Agent: Mozilla/5.0\r\n" +
@@ -271,7 +271,7 @@ private func twoHeaders() async throws {
 
 @Test("TwoHeadersOptionalSpaces")
 private func twoHeadersOptionalSpaces() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Host:0.0.0.0:5000\r\n" +
         "User-Agent: Mozilla/5.0 \r\n" +
@@ -283,7 +283,7 @@ private func twoHeadersOptionalSpaces() async throws {
 
 @Test("InvalidHeaderColon")
 private func invalidHeaderColon() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "User-Agent; Mozilla/5.0\r\n" +
         "\r\n")
@@ -294,7 +294,7 @@ private func invalidHeaderColon() async throws {
 
 @Test("InvalidHeaderEnd")
 private func invalidHeaderEnd() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "User-Agent: Mozilla/5.0\n\n")
     await #expect(throws: Error.unexpectedEnd) {
@@ -304,7 +304,7 @@ private func invalidHeaderEnd() async throws {
 
 @Test("InvalidHeaderName")
 private func invalidHeaderName() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "See-🙈-Evil: No\r\n" +
         "\r\n")
@@ -322,7 +322,7 @@ private func headerName() async throws {
 
 @Test("UnexpectedEnd")
 private func unexpectedEnd() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Header: Value\r\n")
     await #expect(throws: Error.unexpectedEnd) {
@@ -332,7 +332,7 @@ private func unexpectedEnd() async throws {
 
 @Test("ContentType")
 private func contentType() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Content-Type: application/x-www-form-urlencoded\r\n" +
         "\r\n")
@@ -346,7 +346,7 @@ private func contentType() async throws {
 
 @Test("ContentTypeCharset")
 private func contentTypeCharset() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Content-Type: text/plain; charset=utf-8\r\n" +
         "\r\n")
@@ -360,7 +360,7 @@ private func contentTypeCharset() async throws {
 
 @Test("ContentTypeEmptyCharset")
 private func contentTypeEmptyCharset() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Content-Type: text/plain;\r\n" +
         "Content-Length: 0\r\n" +
@@ -372,7 +372,7 @@ private func contentTypeEmptyCharset() async throws {
 
 @Test("ContentTypeBoundary")
 private func contentTypeBoundary() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Content-Type: multipart/form-data; boundary=---\r\n" +
         "\r\n")
@@ -389,7 +389,7 @@ private func contentTypeBoundary() async throws {
 
 @Test("ContentTypeEmptyBoundary")
 private func contentTypeEmptyBoundary() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Content-Type: multipart/form-data;\r\n" +
         "Content-Length: 0\r\n" +
@@ -401,7 +401,7 @@ private func contentTypeEmptyBoundary() async throws {
 
 @Test("ContentLength")
 private func contentLength() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n")
@@ -411,7 +411,7 @@ private func contentLength() async throws {
 
 @Test("ContentEncoding")
 private func contentEncoding() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Content-Length: 0\r\n" +
         "Content-Encoding: gzip\r\n" +
@@ -422,7 +422,7 @@ private func contentEncoding() async throws {
 
 @Test("KeepAliveFalse")
 private func keepAliveFalse() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Connection: Close\r\n" +
         "\r\n")
@@ -432,7 +432,7 @@ private func keepAliveFalse() async throws {
 
 @Test("KeepAliveTrue")
 private func keepAliveTrue() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Connection: Keep-Alive\r\n" +
         "Keep-Alive: 300\r\n" +
@@ -444,7 +444,7 @@ private func keepAliveTrue() async throws {
 
 @Test("TransferEncodingChunked")
 private func transferEncodingChunked() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Transfer-Encoding: chunked\r\n" +
         "\r\n" +
@@ -455,7 +455,7 @@ private func transferEncodingChunked() async throws {
 
 @Test("Cookies")
 private func cookies() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Cookie: username=tony\r\n" +
         "Cookie: lang=aurebesh\r\n" +
@@ -469,7 +469,7 @@ private func cookies() async throws {
 
 @Test("CookiesJoined")
 private func cookiesJoined() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Cookie: username=tony; lang=aurebesh\r\n" +
         "\r\n")
@@ -482,7 +482,7 @@ private func cookiesJoined() async throws {
 
 @Test("CookiesNoSpace")
 private func cookiesNoSpace() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Cookie: username=tony;lang=aurebesh\r\n" +
         "\r\n")
@@ -493,7 +493,7 @@ private func cookiesNoSpace() async throws {
 
 @Test("CookiesTrailingSemicolon")
 private func cookiesTrailingSemicolon() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Cookie: username=tony;\r\n" +
         "\r\n")
@@ -508,7 +508,7 @@ private func escaped() async throws {
     "?%D0%BA%D0%BB%D1%8E%D1%87" +
     "=%D0%B7%D0%BD%D0%B0%D1%87%D0%B5%D0%BD%D0%B8%D0%B5" +
     "#%D1%84%D1%80%D0%B0%D0%B3%D0%BC%D0%B5%D0%BD%D1%82"
-    let stream = InputByteStream("GET \(escapedUrl) HTTP/1.1\r\n\r\n")
+    let stream = MemoryStream("GET \(escapedUrl) HTTP/1.1\r\n\r\n")
     let request = try await Request.decode(from: stream)
     #expect(request.url == "/путь?ключ=значение")
     #expect(request.url.fragment == "фрагмент")
@@ -516,7 +516,7 @@ private func escaped() async throws {
 
 @Test("Expect")
 private func expect() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "PUT / HTTP/1.1\r\n" +
         "Expect: 100-continue\r\n" +
         "\r\n")
@@ -528,7 +528,7 @@ private func expect() async throws {
 
 @Test("BodyContentLength")
 private func bodyContentLength() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Content-Length: 5\r\n" +
         "\r\n" +
@@ -540,7 +540,7 @@ private func bodyContentLength() async throws {
 
 @Test("BodyChunked")
 private func bodyChunked() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Transfer-Encoding: chunked\r\n" +
         "\r\n" +
@@ -552,7 +552,7 @@ private func bodyChunked() async throws {
 
 @Test("BodyChunkedInvalidSizeSeparator")
 private func bodyChunkedInvalidSizeSeparator() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Transfer-Encoding: chunked\r\n" +
         "\r\n" +
@@ -566,7 +566,7 @@ private func bodyChunkedInvalidSizeSeparator() async throws {
 
 @Test("BodyChunkedNoSizeSeparator")
 private func bodyChunkedNoSizeSeparator() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Transfer-Encoding: chunked\r\n" +
         "\r\n" +
@@ -580,7 +580,7 @@ private func bodyChunkedNoSizeSeparator() async throws {
 
 @Test("BodyChunkedMissingLineEnd")
 private func bodyChunkedMissingLineEnd() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Transfer-Encoding: chunked\r\n" +
         "\r\n" +
@@ -594,7 +594,7 @@ private func bodyChunkedMissingLineEnd() async throws {
 
 @Test("BodyChunkedInvalidBody")
 private func bodyChunkedInvalidBody() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "GET / HTTP/1.1\r\n" +
         "Transfer-Encoding: chunked\r\n" +
         "\r\n" +

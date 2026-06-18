@@ -6,7 +6,7 @@ import struct Foundation.Date
 
 @Test("Ok")
 private func ok() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
@@ -15,7 +15,7 @@ private func ok() async throws {
 
 @Test("NotFound")
 private func notFound() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 404 Not Found\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
@@ -24,7 +24,7 @@ private func notFound() async throws {
 
 @Test("Moved")
 private func moved() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 301 Moved Permanently\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
@@ -33,7 +33,7 @@ private func moved() async throws {
 
 @Test("Bad")
 private func bad() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 400 Bad Request\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
@@ -42,7 +42,7 @@ private func bad() async throws {
 
 @Test("Unauthorized")
 private func unauthorized() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 401 Unauthorized\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
@@ -51,7 +51,7 @@ private func unauthorized() async throws {
 
 @Test("InternalServerError")
 private func internalServerError() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 500 Internal Server Error\r\n" +
         "\r\n")
     let response = try await Response.decode(from: stream)
@@ -60,7 +60,7 @@ private func internalServerError() async throws {
 
 @Test("ContentLength")
 private func contentLength() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n")
@@ -70,7 +70,7 @@ private func contentLength() async throws {
 
 @Test("ContentType")
 private func contentType() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: text/plain\r\n" +
         "Content-Length: 0\r\n" +
@@ -81,7 +81,7 @@ private func contentType() async throws {
 
 @Test("Connection")
 private func connection() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Connection: close\r\n" +
@@ -92,7 +92,7 @@ private func connection() async throws {
 
 @Test("ContentEncoding")
 private func contentEncoding() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Content-Encoding: gzip, deflate\r\n" +
@@ -103,7 +103,7 @@ private func contentEncoding() async throws {
 
 @Test("TransferEncoding")
 private func transferEncoding() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Transfer-Encoding: gzip, chunked\r\n" +
@@ -114,7 +114,7 @@ private func transferEncoding() async throws {
 
 @Test("CustomHeader")
 private func customHeader() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "User: guest\r\n" +
@@ -125,7 +125,7 @@ private func customHeader() async throws {
 
 @Test("SetCookie")
 private func setCookie() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony\r\n" +
@@ -138,7 +138,7 @@ private func setCookie() async throws {
 
 @Test("SetCookieExpires")
 private func setCookieExpires() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; Expires=Wed, 21 Oct 2015 07:28:00 GMT\r\n" +
@@ -154,7 +154,7 @@ private func setCookieExpires() async throws {
 
 @Test("SetCookieMaxAge")
 private func setCookieMaxAge() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; Max-Age=42\r\n" +
@@ -167,7 +167,7 @@ private func setCookieMaxAge() async throws {
 
 @Test("SetCookieHttpOnly")
 private func setCookieHttpOnly() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; HttpOnly\r\n" +
@@ -180,7 +180,7 @@ private func setCookieHttpOnly() async throws {
 
 @Test("SetCookieSecure")
 private func setCookieSecure() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; Secure\r\n" +
@@ -193,7 +193,7 @@ private func setCookieSecure() async throws {
 
 @Test("SetCookieDomain")
 private func setCookieDomain() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; Domain=somedomain.com\r\n" +
@@ -209,7 +209,7 @@ private func setCookieDomain() async throws {
 
 @Test("SetCookiePath")
 private func setCookiePath() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "Set-Cookie: username=tony; Path=/\r\n" +
@@ -222,13 +222,14 @@ private func setCookiePath() async throws {
 
 @Test("SetCookieManyValues")
 private func setCookieManyValues() async throws {
-    let stream = InputByteStream(
+    let string =
         "HTTP/1.1 200 OK\r\n" +
         "Set-Cookie: num=0; Path=/; Max-Age=42; Secure; HttpOnly\r\n" +
         "Set-Cookie: key=value; Secure; HttpOnly\r\n" +
         "Set-Cookie: date=; Expires=Thu, 06-Sep-18 12:41:14 GMT\r\n" +
         "Set-Cookie: date=; Expires=Thu, 06 Sep 2018 12:41:14 GMT\r\n" +
-        "\r\n")
+        "\r\n"
+    let stream = MemoryStream(string)
     let response = try await Response.decode(from: stream)
 
     #expect(
@@ -270,7 +271,7 @@ private func setCookieManyValues() async throws {
 
 @Test("SetCookieEqualSingInTheValue")
 private func setCookieEqualSingInTheValue() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Set-Cookie: key=value=\r\n" +
         "\r\n")
@@ -280,7 +281,7 @@ private func setCookieEqualSingInTheValue() async throws {
 
 @Test("SetCookieSameSite")
 private func setCookieSameSite() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Set-Cookie: n=v; SameSite=Lax\r\n" +
         "\r\n")
@@ -292,7 +293,7 @@ private func setCookieSameSite() async throws {
 
 @Test("BodyStringResponse")
 private func bodyStringResponse() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: text/plain\r\n" +
         "Content-Length: 5\r\n" +
@@ -309,7 +310,7 @@ private func bodyStringResponse() async throws {
 
 @Test("BodyHtmlResponse")
 private func bodyHtmlResponse() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: text/html\r\n" +
         "Content-Length: 13\r\n" +
@@ -332,7 +333,7 @@ private func bodyBytesResponse() async throws {
         "Content-Type: application/stream\r\n" +
         "Content-Length: 3\r\n" +
         "\r\n") + [1, 2, 3]
-    let stream = InputByteStream(bytes)
+    let stream = MemoryStream(bytes)
     let response = try await Response.decode(from: stream)
     #expect(
         response.contentType
@@ -345,7 +346,7 @@ private func bodyBytesResponse() async throws {
 
 @Test("BodyJsonResponse")
 private func bodyJsonResponse() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Type: application/json\r\n" +
         "Content-Length: 28\r\n" +
@@ -367,7 +368,7 @@ private func bodyJsonResponse() async throws {
 
 @Test("BodyZeroContentLenght")
 private func bodyZeroContentLenght() async throws {
-    let stream = InputByteStream(
+    let stream = MemoryStream(
         "HTTP/1.1 200 OK\r\n" +
         "Content-Length: 0\r\n" +
         "\r\n")
@@ -378,14 +379,15 @@ private func bodyZeroContentLenght() async throws {
 
 @Test("BodyChunked")
 private func bodyChunked() async throws {
-    let stream = InputByteStream(
+    let string =
         "HTTP/1.1 200 OK\r\n" +
         "Transfer-Encoding: chunked\r\n" +
         "\r\n" +
         "d\r\n" +
         "Hello, World!\r\n" +
         "0\r\n" +
-        "\r\n")
+        "\r\n"
+    let stream = MemoryStream(string)
     let response = try await Response.decode(from: stream)
     #expect(try await response.readBody() == ASCII("Hello, World!"))
 }

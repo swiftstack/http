@@ -5,11 +5,11 @@ public enum Body {
     case output((StreamWriter) async throws -> Void)
 
     public static func input(_ bytes: [UInt8]) -> Body {
-        .input(InputByteStream(bytes))
+        .input(MemoryStream(bytes))
     }
 
     public static func input(_ string: String) -> Body {
-        .input(InputByteStream(string))
+        .input(MemoryStream(string))
     }
 
     public static func output(_ bytes: [UInt8]) -> Body {

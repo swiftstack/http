@@ -26,10 +26,10 @@ private func request() async throws {
         "Accept-Encoding: gzip, deflate\r\n" +
         "\r\n"
 
-    let inputStream = InputByteStream("HTTP/1.1 200 OK\r\n\r\n")
+    let inputStream = MemoryStream("HTTP/1.1 200 OK\r\n\r\n")
     let input = BufferedInputStream(baseStream: inputStream)
 
-    let outputStream = OutputByteStream()
+    let outputStream = MemoryStream()
     let output = BufferedOutputStream(baseStream: outputStream)
 
     let client = HTTP.Client(host: "127.0.0.1", port: 8080)
@@ -58,10 +58,10 @@ private func deflate() async throws {
         "Content-Encoding: Deflate\r\n" +
         "\r\n") + deflateBody
 
-    let inputStream = InputByteStream(responseBytes)
+    let inputStream = MemoryStream(responseBytes)
     let input = BufferedInputStream(baseStream: inputStream)
 
-    let outputStream = OutputByteStream()
+    let outputStream = MemoryStream()
     let output = BufferedOutputStream(baseStream: outputStream)
 
     let client = HTTP.Client(host: "127.0.0.1", port: 8080)
@@ -95,10 +95,10 @@ private func gzip() async throws {
         "Content-Encoding: gzip\r\n" +
         "\r\n") + gzipBody
 
-    let inputStream = InputByteStream(responseBytes)
+    let inputStream = MemoryStream(responseBytes)
     let input = BufferedInputStream(baseStream: inputStream)
 
-    let outputStream = OutputByteStream()
+    let outputStream = MemoryStream()
     let output = BufferedOutputStream(baseStream: outputStream)
 
     let client = HTTP.Client(host: "127.0.0.1", port: 8080)

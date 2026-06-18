@@ -5,7 +5,7 @@ import Stream
 
 @Test("OutputStream")
 private func outputStream() async throws {
-    let byteStream = OutputByteStream()
+    let byteStream = MemoryStream()
     let chunkedStream = ChunkedStreamWriter(baseStream: byteStream)
     try await chunkedStream.write("Hello, World!")
     #expect(byteStream.stringValue == "d\r\nHello, World!\r\n")
@@ -16,7 +16,7 @@ private func outputStream() async throws {
 @Test("InputStream")
 private func inputStream() async throws {
     let chunked = "d\r\nHello, World!\r\n0\r\n\r\n"
-    let byteStream = InputByteStream(ASCII(chunked))
+    let byteStream = MemoryStream(ASCII(chunked))
     let chunkedStream = ChunkedStreamReader(baseStream: byteStream)
     let string = try await chunkedStream.readUntilEnd(as: String.self)
     #expect(string == "Hello, World!")
@@ -24,7 +24,7 @@ private func inputStream() async throws {
 
 @Test("OutputStreamMultiline")
 private func outputStreamMultiline() async throws {
-    let byteStream = OutputByteStream()
+    let byteStream = MemoryStream()
     let chunkedStream = ChunkedStreamWriter(baseStream: byteStream)
     try await chunkedStream.write("This is the data in the first chunk")
     try await chunkedStream.write("and this is the second one")
@@ -48,7 +48,7 @@ private func inputStreamMultiline() async throws {
         "3\r\ncon\r\n" +
         "8\r\nsequence\r\n" +
         "0\r\n\r\n"
-    let byteStream = InputByteStream(ASCII(chunked))
+    let byteStream = MemoryStream(ASCII(chunked))
     let chunkedStream = ChunkedStreamReader(baseStream: byteStream)
     let string = try await chunkedStream.readUntilEnd(as: String.self)
 
@@ -75,7 +75,7 @@ private func smallerBufferSize() async throws {
 
     // default buffer size is 256 bytes
     let chunked = "12C\r\n\(chars300)\r\n0\r\n\r\n"
-    let byteStream = InputByteStream(ASCII(chunked))
+    let byteStream = MemoryStream(ASCII(chunked))
     let chunkedStream = ChunkedStreamReader(baseStream: byteStream)
     let string = try await chunkedStream.readUntilEnd(as: String.self)
 

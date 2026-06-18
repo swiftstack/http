@@ -37,6 +37,7 @@ let package = Package(
                 .product(name: "Stream", package: "stream"),
                 .product(name: "Network", package: "network"),
                 .product(name: "Compression", package: "Compression"),
+                .product(name: "AsyncJSON", package: "json"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "URL", package: "url"),
                 .product(name: "Logging", package: "swift-log"),

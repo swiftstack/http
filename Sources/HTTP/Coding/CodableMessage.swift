@@ -27,11 +27,13 @@ extension DecodableMessage {
         switch body {
         case .input(let stream):
             return try await readBody(from: stream)
+        // NOTE: for Tests
         case .output(let writer):
-            let output = OutputByteStream()
+            let output = MemoryStream()
             try await writer(output)
-            body = .input(InputByteStream(output.bytes))
-            return output.bytes
+            let bytes = output.withUnsafeBufferPointer([UInt8].init)
+            body = .input(MemoryStream(bytes))
+            return bytes
         }
     }
 
@@ -52,7 +54,7 @@ extension DecodableMessage {
                 throw Error.invalidRequest
             }
             // cache
-            self.body = .input(InputByteStream(bytes))
+            self.body = .input(MemoryStream(bytes))
             return bytes
         } catch let error as StreamError where error == .insufficientData {
             throw Error.unexpectedEnd

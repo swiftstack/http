@@ -6,9 +6,9 @@ import Stream
 
 extension Request {
     func encode() async throws -> String {
-        let stream = OutputByteStream()
+        let stream = MemoryStream()
         try await encode(to: stream)
-        return String(decoding: stream.bytes, as: UTF8.self)
+        return stream.stringValue
     }
 }
 

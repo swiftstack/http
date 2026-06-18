@@ -1,7 +1,7 @@
 import URL
-import JSON
 import Stream
 import Network
+import AsyncJSON
 import Compression
 
 // MARK: Coder
@@ -145,12 +145,12 @@ public struct Coder {
         case .input(let reader):
             let json = try await JSON.Value.decode(from: reader)
             return try JSON.Decoder(json)
-        // @testable
+        // NOTE: for Testing
         case .output(let writer):
-            let stream = OutputByteStream()
+            let stream = MemoryStream()
             try await writer(stream)
-            let reader = InputByteStream(stream.bytes)
-            let json = try await JSON.Value.decode(from: reader)
+            try stream.seek(to: 0, from: .begin)
+            let json = try await JSON.Value.decode(from: stream)
             return try JSON.Decoder(json)
         }
     }
@@ -195,7 +195,7 @@ extension Coder {
         // FIXME: use GZip/Deflate stream
         // instead of changing contentLength
         let bytes = try await message.readBody()
-        let stream = InputByteStream(bytes)
+        let stream = MemoryStream(bytes)
         if contentEncoding.contains(.gzip) {
             let bytes = try await GZip.decode(from: stream)
             message.body = .input(bytes)
