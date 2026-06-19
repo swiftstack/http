@@ -12,3 +12,38 @@ public protocol RouterProtocol: AnyObject {
         handler: @escaping RequestHandler
     )
 }
+
+extension RouterProtocol {
+    @inlinable
+    public func route(
+        _ path: String,
+        for methods: Router.MethodSet,
+        through middleware: [Middleware.Type] = [],
+        to handler: @escaping () async throws -> Response
+    ) {
+        let handler: RequestHandler = { _ in
+            return try await handler()
+        }
+        registerRoute(
+            path: path,
+            methods: methods,
+            middleware: middleware,
+            handler: handler
+        )
+    }
+
+    @inlinable
+    public func route(
+        _ path: String,
+        for methods: Router.MethodSet,
+        through middleware: [Middleware.Type] = [],
+        to handler: @escaping (Request) async throws -> Response
+    ) {
+        registerRoute(
+            path: path,
+            methods: methods,
+            middleware: middleware,
+            handler: handler
+        )
+    }
+}

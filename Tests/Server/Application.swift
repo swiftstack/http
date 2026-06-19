@@ -6,7 +6,7 @@ import Testing
 private func application() async throws {
     let application = Application()
 
-    application.route(get: "/test") {
+    application.route("/test", for: [.get]) {
         return Response(string: "test ok")
     }
 
@@ -19,7 +19,7 @@ private func application() async throws {
 private func applicationBasePath() async throws {
     let application = Application(basePath: "/v1")
 
-    application.route(get: "/test") {
+    application.route("/test", for: [.get]) {
         return Response(string: "test ok")
     }
     let request = Request(url: "/v1/test", method: .get)
@@ -57,12 +57,13 @@ private func applicationMiddleware() async throws {
 
     let application = Application(middleware: [FirstMiddleware.self])
 
-    application.route(get: "/first") {
+    application.route("/first", for: [.get]) {
         return Response(string: "first ok")
     }
 
     application.route(
-        get: "/first-second",
+        "/first-second",
+        for: [.get],
         through: [SecondMiddleware.self]
     ) {
         return Response(string: "first-second ok")

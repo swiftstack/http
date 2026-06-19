@@ -7,7 +7,7 @@ import Stream
 private func server() async throws {
     let server = try #require(try Server(host: "127.0.0.1", port: 4001))
 
-    server.route(get: "/test") {
+    server.route("/test", for: [.get]) {
         return Response(status: .ok)
     }
 
@@ -32,7 +32,7 @@ private func expect() async throws {
         let name: String
     }
 
-    server.route(post: "/test") { (_: User) in
+    server.route("/test", for: [.post]) { (_: User) in
         return Response(status: .ok)
     }
 

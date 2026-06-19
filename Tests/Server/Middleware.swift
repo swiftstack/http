@@ -20,7 +20,8 @@ private func middleware() async throws {
     let router = Router()
 
     router.route(
-        get: "/middleware",
+        "/middleware",
+        for: [.get],
         through: [TestMiddleware.self]
     ) {
         return Response(status: .internalServerError)
@@ -63,7 +64,8 @@ private func middlewareOrder() async throws {
     let router = Router()
 
     router.route(
-        get: "/middleware",
+        "/middleware",
+        for: [.get],
         through: [FirstMiddleware.self, SecondMiddleware.self]
     ) {
         return Response(status: .ok)

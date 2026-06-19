@@ -35,7 +35,7 @@ private func request() async throws {
     await setup(
         port: 6000,
         serverCode: { server in
-            server.route(get: "/") {
+            server.route("/", for: [.get]) {
                 return Response(status: .ok)
             }
         },
@@ -53,7 +53,7 @@ private func get() async throws {
     await setup(
         port: 6001,
         serverCode: { server in
-            server.route(get: "/") {
+            server.route("/", for: [.get]) {
                 return Response(status: .ok)
             }
         },
@@ -70,7 +70,7 @@ private func head() async throws {
     await setup(
         port: 6002,
         serverCode: { server in
-            server.route(head: "/") {
+            server.route("/", for: [.head]) {
                 return Response(status: .ok)
             }
         },
@@ -87,7 +87,7 @@ private func post() async throws {
     await setup(
         port: 6003,
         serverCode: { server in
-            server.route(post: "/") {
+            server.route("/", for: [.post]) {
                 return Response(status: .ok)
             }
         },
@@ -104,7 +104,7 @@ private func put() async throws {
     await setup(
         port: 6004,
         serverCode: { server in
-            server.route(put: "/") {
+            server.route("/", for: [.put]) {
                 return Response(status: .ok)
             }
         },
@@ -121,7 +121,7 @@ private func delete() async throws {
     await setup(
         port: 6005,
         serverCode: { server in
-            server.route(delete: "/") {
+            server.route("/", for: [.delete]) {
                 return Response(status: .ok)
             }
         },
@@ -138,7 +138,7 @@ private func options() async throws {
     await setup(
         port: 6006,
         serverCode: { server in
-            server.route(options: "/") {
+            server.route("/", for: [.options]) {
                 return Response(status: .ok)
             }
         },
@@ -155,7 +155,7 @@ private func all() async throws {
     await setup(
         port: 6007,
         serverCode: { server in
-            server.route(all: "/") {
+            server.route("/", for: .all) {
                 return Response(status: .ok)
             }
         },
@@ -189,9 +189,12 @@ private func json() async throws {
             struct Model: Codable {
                 var message: String
             }
-            server.route(post: "/") { (model: Model) -> Model in
+            server.route("/", for: [.post]) { (model: Model) -> Model in
                 #expect(model.message == "Hello, Server!")
-                return Model(message: "Hello, Client!")
+                return try Response(
+                    status: .ok,
+                    body: Model(message: "Hello, Client!")
+                )
             }
         },
         clientCode: { client in
@@ -212,7 +215,7 @@ private func formEncoded() async throws {
             struct Model: Decodable {
                 var message: String
             }
-            server.route(post: "/") { (model: Model) -> Response in
+            server.route("/", for: [.post]) { (model: Model) -> Response in
                 #expect(model.message == "Hello, Server!")
                 return try Response(
                     body: ["message": "Hello, Client!"],
@@ -242,9 +245,9 @@ private func string() async throws {
             struct Model: Codable {
                 var message: String
             }
-            server.route(post: "/") { (message: String) -> String in
+            server.route("/", for: [.post]) { (message: String) -> String in
                 #expect(message == "Hello, Server!")
-                return "Hello, Client!"
+                return Response(status: .ok, body: "Hello, Client!")
             }
         },
         clientCode: { client in

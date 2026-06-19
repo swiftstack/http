@@ -12,7 +12,7 @@ private func internalServerError() async throws {
 
     struct Error: Swift.Error {}
 
-    router.route(get: "/") {
+    router.route("/", for: [.get]) {
         throw Error()
     }
 
@@ -28,7 +28,7 @@ private func notFound() async throws {
 
     let router = Router(middleware: [ErrorHandlerMiddleware.self])
 
-    router.route(get: "/") {
+    router.route("/", for: [.get]) {
         throw Server.Error.notFound
     }
 
