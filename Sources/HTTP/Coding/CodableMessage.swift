@@ -1,5 +1,13 @@
 import Stream
 
+typealias CodableMessage = EncodableMessage & DecodableMessage
+
+public protocol EncodableMessage: AnyObject {
+    var contentType: ContentType? { get set }
+    var contentLength: Int? { get set }
+    var body: Body { get set }
+}
+
 public protocol DecodableMessage: AnyObject {
     var contentType: ContentType? { get }
     var contentEncoding: [ContentEncoding]? { get }
@@ -8,14 +16,8 @@ public protocol DecodableMessage: AnyObject {
     var body: Body { get set }
 }
 
-public protocol EncodableMessage: AnyObject {
-    var contentType: ContentType? { get set }
-    var contentLength: Int? { get set }
-    var body: Body { get set }
-}
-
-extension Request: DecodableMessage, EncodableMessage {}
-extension Response: DecodableMessage, EncodableMessage {}
+extension Request: CodableMessage {}
+extension Response: CodableMessage {}
 
 extension DecodableMessage {
     // TODO: Add support for Unicode.Encoding.Type
@@ -25,8 +27,11 @@ extension DecodableMessage {
 
     public func readBody() async throws -> [UInt8] {
         switch body {
+        // TODO: Do we need caching?
         case .input(let stream):
-            return try await readBody(from: stream)
+            let bytes = try await readBody(from: stream)
+            self.body = .input(MemoryStream(bytes))
+            return bytes
         // NOTE: for Tests
         case .output(let writer):
             let output = MemoryStream()
@@ -52,8 +57,6 @@ extension DecodableMessage {
             } else {
                 throw Error.invalidRequest
             }
-            // cache
-            self.body = .input(MemoryStream(bytes))
             return bytes
         } catch let error as StreamError where error == .insufficientData {
             throw Error.unexpectedEnd
