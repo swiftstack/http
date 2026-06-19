@@ -71,6 +71,8 @@ extension Response {
     }
 }
 
+// MARK: Convenience
+
 extension Response {
     public convenience init(
         status: Status = .ok,
@@ -78,6 +80,17 @@ extension Response {
         contentType type: ApplicationSubtype = .json
     ) throws {
         self.init(status: status)
-        try Coder.encode(object: object, to: self, contentType: type)
+        try self.encode(object, as: type)
+    }
+}
+
+extension Response {
+    public convenience init(
+        status: Status = .ok,
+        body string: String,
+        contentType type: TextSubtype = .plain
+    ) {
+        self.init(status: status)
+        self.encode(string, as: type)
     }
 }

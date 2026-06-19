@@ -32,7 +32,7 @@ private func expect() async throws {
         let name: String
     }
 
-    server.route("/test", for: [.post]) { (_: User) in
+    server.route("/test", for: [.post]) {
         return Response(status: .ok)
     }
 

@@ -189,7 +189,8 @@ private func json() async throws {
             struct Model: Codable {
                 var message: String
             }
-            server.route("/", for: [.post]) { (model: Model) -> Model in
+            server.route("/", for: [.post]) { request in
+                let model = try await request.decode(Model.self)
                 #expect(model.message == "Hello, Server!")
                 return try Response(
                     status: .ok,
@@ -215,7 +216,8 @@ private func formEncoded() async throws {
             struct Model: Decodable {
                 var message: String
             }
-            server.route("/", for: [.post]) { (model: Model) -> Response in
+            server.route("/", for: [.post]) { request in
+                let model = try await request.decode(Model.self)
                 #expect(model.message == "Hello, Server!")
                 return try Response(
                     body: ["message": "Hello, Client!"],
@@ -245,7 +247,8 @@ private func string() async throws {
             struct Model: Codable {
                 var message: String
             }
-            server.route("/", for: [.post]) { (message: String) -> String in
+            server.route("/", for: [.post]) { request in
+                let message = try await request.decode(String.self)
                 #expect(message == "Hello, Server!")
                 return Response(status: .ok, body: "Hello, Client!")
             }

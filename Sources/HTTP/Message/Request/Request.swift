@@ -60,10 +60,10 @@ extension Request {
     public convenience init<T: Encodable>(
         url: URL,
         method: Method,
-        body: T,
+        body object: T,
         contentType type: ApplicationSubtype = .json
     ) throws {
         self.init(url: url, method: method)
-        try Coder.encode(object: body, to: self, contentType: type)
+        try self.encode(object, as: type)
     }
 }

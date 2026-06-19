@@ -77,10 +77,7 @@ public class Client {
         updateHeaders(&request)
         try await request.encode(to: outputStream)
         try await outputStream.flush()
-
-        var response = try await Response.decode(from: inputStream)
-        try await Coder.decode(&response)
-        return response
+        return try await .decode(from: inputStream)
     }
 
     private func updateHeaders(_ request: inout Request) {

@@ -1,4 +1,5 @@
 import Stream
+import AsyncJSON
 
 typealias CodableMessage = EncodableMessage & DecodableMessage
 
@@ -18,6 +19,85 @@ public protocol DecodableMessage: AnyObject {
 
 extension Request: CodableMessage {}
 extension Response: CodableMessage {}
+
+extension EncodableMessage {
+    public func encode(
+        _ string: String,
+        as type: TextSubtype = .plain
+    ) {
+        body = .output(string)
+        contentLength = string.utf8.count
+        contentType = .init(mediaType: .text(type))
+    }
+
+    public func encode(
+        _ object: Encodable,
+        as type: ApplicationSubtype
+    ) throws {
+        switch type {
+        case .json:
+            // TODO: Use stream + chunked?
+            let bytes = try JSON.encode(encodable: object)
+            body = .output(bytes)
+            contentLength = bytes.count
+            contentType = .json
+
+        case .formURLEncoded:
+            let bytes = try FormURLEncoded.encode(encodable: object)
+            body = .output(bytes)
+            contentLength = bytes.count
+            contentType = .formURLEncoded
+
+        default:
+            throw HTTP.Error.unsupportedContentType
+        }
+    }
+}
+
+extension DecodableMessage {
+    public func decode<T: Decodable>(
+        _ model: T.Type,
+    ) async throws -> T {
+        guard let contentType else {
+            throw Error.invalidContentTypeHeader
+        }
+        return try await self.decode(model, as: contentType)
+    }
+
+    public func decode<T: Decodable>(
+        _ type: T.Type,
+        as contentType: ContentType
+    ) async throws -> T {
+        switch contentType.mediaType {
+        case .application(let subtype): try await decode(type, as: subtype)
+        default: throw Error.unsupportedMediaType
+        }
+    }
+
+    public func decode<T: Decodable>(
+        _ type: T.Type,
+        as subtype: ApplicationSubtype
+    ) async throws -> T {
+        switch subtype {
+        case .json:
+            switch body {
+            case .input(let reader):
+                // TODO: benchmark sync json
+                let json = try await JSON.Value.decode(from: reader)
+                return try .init(from: JSON.Decoder(json))
+            default:
+                throw Error.unsupportedMediaType
+            }
+        case .formURLEncoded:
+            // TODO: Use stream
+            let bytes = try await readBody()
+            let values = try URL.Query(from: bytes).values
+            return try .init(from: KeyValueDecoder(values))
+        default:
+            throw Error.unsupportedMediaType
+        }
+    }
+}
 
 extension DecodableMessage {
     // TODO: Add support for Unicode.Encoding.Type
