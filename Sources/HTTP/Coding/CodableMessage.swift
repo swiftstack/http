@@ -32,7 +32,6 @@ extension DecodableMessage {
             let output = MemoryStream()
             try await writer(output)
             let bytes = output.withUnsafeBufferPointer([UInt8].init)
-            body = .input(MemoryStream(bytes))
             return bytes
         }
     }
